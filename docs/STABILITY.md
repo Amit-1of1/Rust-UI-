@@ -112,6 +112,7 @@ Everything is young (the kit started on 2026-10-10), so "stable" means "we now t
 - `atoll contract` and the `contract.toml` format (docs/CONTRACTS.md): new on 2026-10-16; steps may be added.
 - `atoll explain` and its `--json` shape: new on 2026-10-30; which errors it explains will grow.
 - `atoll setup-tests`: new on 2026-11-01; which `Cargo.toml` lines it writes may change with atoll-test.
+- `atoll laravel <public> <app>`: new on 2026-12-10; how it edits the root view may change with Laravel for Rust (beta).
 
 ### Internal
 
@@ -123,6 +124,18 @@ Everything is young (the kit started on 2026-10-10), so "stable" means "we now t
 ### Experimental
 
 - Everything (`Screen`, `ScreenBuilder`, the queries, `El`, `Rect`, `kit_css` and the CSS helpers): new on 2026-11-01 ([TESTING.md](TESTING.md)). Method names and failure messages may change with use.
+
+## `atoll-inertia` (`inertia`)
+
+### Experimental
+
+- Everything (`InertiaApp`, `pages!`, `Link`, `use_form`, the hooks, `protocol`, `Transport`): new on 2026-12-10 ([LARAVEL_RUST.md](LARAVEL_RUST.md)). Laravel for Rust is in beta, so this follows it.
+
+## `atoll-admin` (`admin`)
+
+### Experimental
+
+- Everything: a preview, new on 2026-12-10 ([ADMIN.md](ADMIN.md)). The schema format, the generated handlers and the screens will change.
 
 ## Marking experimental items
 
