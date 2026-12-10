@@ -1,7 +1,9 @@
 //! The skeleton end to end: a model file becomes a schema, handlers, and screens that render.
 
+#[cfg(feature = "scaffold")]
 use admin::{FieldKind, Resource};
 
+#[cfg(feature = "scaffold")]
 const POST: &str = r#"
 use laravel::model::{BelongsTo, model};
 use laravel::time::Timestamp;
