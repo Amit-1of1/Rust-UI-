@@ -1,0 +1,5 @@
+### Added
+
+- **inertia (new crate `atoll-inertia`):** an Inertia client for Dioxus, so a Laravel for Rust app (or any Inertia server) renders its pages in Rust with Atoll instead of React. `InertiaApp`, `pages!`, `Link`, `use_form`, `use_page_props`, `use_prop`, partial reloads, merge and deferred props, history, `409` asset-version reloads and the `XSRF-TOKEN` header. The wire format is pure functions in `inertia::protocol`, tested without a browser. Guide: docs/LARAVEL_RUST.md.
+- **cli:** `atoll laravel <public> <app>` copies a `dx build` of such a frontend into a Laravel for Rust app and makes its `index.html` the Inertia root view (`resources/views/app.html`), keeping the old one as `app.html.before-atoll`.
+- **admin (new crate `atoll-admin`, preview):** admin screens from a Laravel for Rust app's `#[model]` structs. The `scaffold` feature reads the models and writes list/edit/update/delete handlers and routes; `AdminIndex` (server-paged `DataTable`) and `AdminForm` (an input per field, server errors under each) render them. Design and roadmap: docs/ADMIN.md.

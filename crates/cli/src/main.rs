@@ -232,6 +232,15 @@ enum Command {
         #[arg(long, default_value = "brand")]
         name: String,
     },
+    /// Put a `dx build --release --platform web` build of an Atoll + Inertia app (crate
+    /// `atoll-inertia`) into a Laravel for Rust app: copy it into `public/` and make its
+    /// `index.html` the Inertia root view (`resources/views/app.html`). docs/LARAVEL_RUST.md.
+    Laravel {
+        /// The build's public folder, e.g. `target/dx/frontend/release/web/public`.
+        public: PathBuf,
+        /// The Laravel for Rust app (the folder with its Cargo.toml and resources/).
+        app: PathBuf,
+    },
     /// After `dx build --release --platform web`: drop debug names from the wasm, and put the
     /// theme and the component stylesheets the app uses into one file linked from index.html.
     Postbuild {
@@ -801,6 +810,18 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                     }
                 }
                 (None, None) => return Err("give --brand or --from-image".into()),
+            }
+        }
+        Command::Laravel { public, app } => {
+            let report = atoll_cli::laravel::export(&public, &app)?;
+            println!(
+                "copied {} files into {}",
+                report.files_copied,
+                app.join("public").display()
+            );
+            println!("root view: {}", report.root_view.display());
+            if let Some(backup) = report.backup {
+                println!("the previous root view is kept as {}", backup.display());
             }
         }
         Command::Postbuild { public, scoped } => {
