@@ -19,8 +19,9 @@ pub struct FontFace {
     pub weights: &'static str,
 }
 
-/// Every font the presets use.
-pub const FONT_FACES: [FontFace; 5] = [
+/// Every font the presets and type sets use. Inter is the optical-size file, so headings
+/// get Inter Display's tighter shapes on their own.
+pub const FONT_FACES: [FontFace; 8] = [
     FontFace {
         family: "Inter Variable",
         file: asset!("/assets/fonts/inter.woff2"),
@@ -46,7 +47,30 @@ pub const FONT_FACES: [FontFace; 5] = [
         file: asset!("/assets/fonts/jetbrains-mono.woff2"),
         weights: "100 800",
     },
+    FontFace {
+        family: "Atkinson Hyperlegible Next Variable",
+        file: asset!("/assets/fonts/atkinson-hyperlegible-next.woff2"),
+        weights: "200 800",
+    },
+    FontFace {
+        family: "Atkinson Hyperlegible Mono Variable",
+        file: asset!("/assets/fonts/atkinson-hyperlegible-mono.woff2"),
+        weights: "200 800",
+    },
+    FontFace {
+        family: "Mona Sans Variable",
+        file: asset!("/assets/fonts/mona-sans.woff2"),
+        weights: "200 900",
+    },
 ];
+
+/// The `font-stretch` range of a file with a width axis; `normal` for the rest.
+fn stretch(family: &str) -> &'static str {
+    match family {
+        "Mona Sans Variable" => "75% 125%",
+        _ => "normal",
+    }
+}
 
 /// The Latin characters the files hold; other scripts fall through to the system fonts at
 /// the end of each stack.
@@ -59,8 +83,8 @@ pub fn font_face_css() -> String {
         .iter()
         .map(|f| {
             format!(
-                "@font-face{{font-family:\"{}\";font-style:normal;font-display:swap;font-weight:{};src:url(\"{}\") format(\"woff2\");unicode-range:{LATIN}}}",
-                f.family, f.weights, f.file
+                "@font-face{{font-family:\"{}\";font-style:normal;font-display:swap;font-weight:{};font-stretch:{};src:url(\"{}\") format(\"woff2\");unicode-range:{LATIN}}}",
+                f.family, f.weights, stretch(f.family), f.file
             )
         })
         .collect::<Vec<_>>()
