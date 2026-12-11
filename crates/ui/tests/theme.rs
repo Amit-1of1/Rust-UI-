@@ -449,7 +449,10 @@ fn type_sets_are_complete_and_their_fonts_ship() {
         .collect();
     let names: Vec<&str> = blocks.iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(names, ["tideline", "beacon", "current"]);
-    assert_eq!(ui::prelude::TYPE_SETS[1..], ["tideline", "beacon", "current"]);
+    assert_eq!(
+        ui::prelude::TYPE_SETS[1..],
+        ["tideline", "beacon", "current"]
+    );
     let faces = ui::fonts::font_face_css();
     for (name, block) in &blocks {
         for token in [
@@ -467,11 +470,24 @@ fn type_sets_are_complete_and_their_fonts_ship() {
             assert!(block.contains(token), "{name} sets no {token}");
         }
         for size in [
-            "display", "title-1", "title-2", "title-3", "title-4", "body-1", "body-2", "body-3",
+            "display",
+            "title-1",
+            "title-2",
+            "title-3",
+            "title-4",
+            "body-1",
+            "body-2",
+            "body-3",
             "caption-1",
         ] {
-            assert!(block.contains(&format!("--font-size-{size}:")), "{name} {size}");
-            assert!(block.contains(&format!("--line-height-{size}:")), "{name} {size}");
+            assert!(
+                block.contains(&format!("--font-size-{size}:")),
+                "{name} {size}"
+            );
+            assert!(
+                block.contains(&format!("--line-height-{size}:")),
+                "{name} {size}"
+            );
         }
         for token in ["--font-sans:", "--font-mono:"] {
             let family = declared(block, token);
