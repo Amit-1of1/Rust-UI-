@@ -27,6 +27,7 @@
 .dx-card-title {
   font-family: var(--font-heading, inherit);
   letter-spacing: var(--heading-tracking, normal);
+  font-stretch: var(--heading-stretch, normal);
   font-size: var(--font-size-body-1);
   font-weight: var(--font-weight-semibold);
   line-height: 1;

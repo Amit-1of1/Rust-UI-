@@ -17,34 +17,60 @@ pub struct FontFace {
     pub file: Asset,
     /// `font-weight` range, e.g. `"300 900"`.
     pub weights: &'static str,
+    /// `font-stretch` range for a file with a width axis (`"75% 125%"`), else `"normal"`.
+    pub stretch: &'static str,
 }
 
-/// Every font the presets use.
-pub const FONT_FACES: [FontFace; 5] = [
+/// Every font the presets and type sets use. Inter is the optical-size file, so headings
+/// get Inter Display's tighter shapes on their own.
+pub const FONT_FACES: [FontFace; 8] = [
     FontFace {
         family: "Inter Variable",
         file: asset!("/assets/fonts/inter.woff2"),
         weights: "100 900",
+        stretch: "normal",
     },
     FontFace {
         family: "Geist Variable",
         file: asset!("/assets/fonts/geist.woff2"),
         weights: "100 900",
+        stretch: "normal",
     },
     FontFace {
         family: "IBM Plex Sans Variable",
         file: asset!("/assets/fonts/ibm-plex-sans.woff2"),
         weights: "100 700",
+        stretch: "normal",
     },
     FontFace {
         family: "Source Serif 4 Variable",
         file: asset!("/assets/fonts/source-serif-4.woff2"),
         weights: "200 900",
+        stretch: "normal",
     },
     FontFace {
         family: "JetBrains Mono Variable",
         file: asset!("/assets/fonts/jetbrains-mono.woff2"),
         weights: "100 800",
+        stretch: "normal",
+    },
+    FontFace {
+        family: "Atkinson Hyperlegible Next Variable",
+        file: asset!("/assets/fonts/atkinson-hyperlegible-next.woff2"),
+        weights: "200 800",
+        stretch: "normal",
+    },
+    FontFace {
+        family: "Atkinson Hyperlegible Mono Variable",
+        file: asset!("/assets/fonts/atkinson-hyperlegible-mono.woff2"),
+        weights: "200 800",
+        stretch: "normal",
+    },
+    FontFace {
+        family: "Mona Sans Variable",
+        file: asset!("/assets/fonts/mona-sans.woff2"),
+        weights: "200 900",
+        stretch: "75% 125%",
     },
 ];
 
@@ -59,8 +85,8 @@ pub fn font_face_css() -> String {
         .iter()
         .map(|f| {
             format!(
-                "@font-face{{font-family:\"{}\";font-style:normal;font-display:swap;font-weight:{};src:url(\"{}\") format(\"woff2\");unicode-range:{LATIN}}}",
-                f.family, f.weights, f.file
+                "@font-face{{font-family:\"{}\";font-style:normal;font-display:swap;font-weight:{};font-stretch:{};src:url(\"{}\") format(\"woff2\");unicode-range:{LATIN}}}",
+                f.family, f.weights, f.stretch, f.file
             )
         })
         .collect::<Vec<_>>()

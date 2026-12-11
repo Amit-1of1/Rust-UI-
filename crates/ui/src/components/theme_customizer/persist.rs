@@ -1,6 +1,6 @@
 //! Remember the theme between visits.
 
-use super::component::{use_theme, Theme, ThemeMode, ACCENTS, DENSITIES, PRESETS};
+use super::component::{use_theme, Theme, ThemeMode, ACCENTS, DENSITIES, PRESETS, TYPE_SETS};
 use dioxus::prelude::*;
 
 /// Saves [`use_theme`]'s choices (mode, preset, accent, density, radius) in the browser's
@@ -42,8 +42,8 @@ pub fn PersistTheme(
     rsx! {}
 }
 
-/// `mode=dark;preset=reef;accent=blue;density=compact;radius=12` (preset only when it isn't
-/// lagoon, radius only when one was set).
+/// `mode=dark;preset=reef;type=beacon;accent=blue;density=compact;radius=12` (preset only when
+/// it isn't lagoon, type only when one is set, radius only when one was set).
 pub fn encode_theme(theme: &Theme) -> String {
     let mode = match theme.mode() {
         ThemeMode::System => "system",
@@ -53,6 +53,9 @@ pub fn encode_theme(theme: &Theme) -> String {
     let mut out = format!("mode={mode}");
     if theme.preset() != "lagoon" {
         out.push_str(&format!(";preset={}", theme.preset()));
+    }
+    if theme.type_set() != "look" {
+        out.push_str(&format!(";type={}", theme.type_set()));
     }
     out.push_str(&format!(
         ";accent={};density={}",
@@ -90,6 +93,7 @@ pub fn apply_saved_theme(theme: &Theme, saved: &str) {
             },
             "accent" if ACCENTS.contains(&value) => theme.set_accent(value),
             "density" if DENSITIES.contains(&value) => theme.set_density(value),
+            "type" if TYPE_SETS.contains(&value) => theme.set_type_set(value),
             "radius" => {
                 if let Ok(px) = value.parse::<u32>() {
                     theme.set_radius(px);

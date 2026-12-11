@@ -14,6 +14,56 @@ pub const ACCENTS: [&str; 6] = ["neutral", "blue", "green", "violet", "rose", "o
 /// none. docs/BRAND.md describes each.
 pub const PRESETS: [&str; 5] = ["lagoon", "reef", "abyss", "driftwood", "classic"];
 
+/// Type sets defined in `theme.css` (`[data-type=...]`): fonts, type scale, weights and
+/// tracking, independent of the colours, so any set goes with any look. `look` sets none and
+/// keeps the look's own fonts (on Tideline's scale). docs/TYPOGRAPHY.md has the specs.
+pub const TYPE_SETS: [&str; 4] = ["look", "tideline", "beacon", "current"];
+
+/// One type set, for pickers and docs.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct TypeSetInfo {
+    /// The `data-type` value (`look` sets none).
+    pub name: &'static str,
+    /// What it is for, in a few words.
+    pub tagline: &'static str,
+    /// The text, heading and code fonts.
+    pub fonts: &'static str,
+    /// Body text size in pixels (`--font-size-body-2`, the kit's default text).
+    pub text_px: u32,
+}
+
+/// [`TYPE_SETS`] with what each one is for, in the same order.
+pub const TYPE_SET_INFO: [TypeSetInfo; 4] = [
+    TypeSetInfo {
+        name: "look",
+        tagline: "The look's own fonts on Tideline's scale",
+        fonts: "From the look",
+        text_px: 14,
+    },
+    TypeSetInfo {
+        name: "tideline",
+        tagline: "Product UI: Inter with optical sizes, tight display tracking",
+        fonts: "Inter + JetBrains Mono",
+        text_px: 14,
+    },
+    TypeSetInfo {
+        name: "beacon",
+        tagline: "Most legible: bigger text, distinct letter shapes, roomier lines",
+        fonts: "Atkinson Hyperlegible Next + Mono",
+        text_px: 16,
+    },
+    TypeSetInfo {
+        name: "current",
+        tagline: "Brand and docs: wide, heavy Mona Sans headings",
+        fonts: "Mona Sans + JetBrains Mono",
+        text_px: 15,
+    },
+];
+
 /// One theme preset, for pickers and docs.
 ///
 /// # Stability
@@ -68,7 +118,7 @@ pub const PRESET_INFO: [PresetInfo; 5] = [
 /// The customizer's choices, shared with [`ThemeScope`]. Empty strings mean "not set".
 #[derive(Clone, Copy, PartialEq)]
 struct Choices {
-    attrs: Signal<[(&'static str, &'static str); 4]>,
+    attrs: Signal<[(&'static str, &'static str); 5]>,
     radius: Signal<Option<u32>>,
     /// Whether the choices also go on `<html>`; off under `ThemeStyles { scoped: true }`, so
     /// the kit leaves an existing app's own `data-theme` alone.
@@ -84,6 +134,7 @@ fn choices() -> Choices {
                     ("data-density", ""),
                     ("data-theme", ""),
                     ("data-preset", ""),
+                    ("data-type", ""),
                 ],
                 ScopeId::ROOT,
             ),
@@ -292,6 +343,33 @@ impl Theme {
     }
 }
 
+impl Theme {
+    /// One of [`TYPE_SETS`]; `"look"` when none is set.
+    pub fn type_set(&self) -> &'static str {
+        match self.attr(4) {
+            "" => "look",
+            name => name,
+        }
+    }
+
+    /// The [`TypeSetInfo`] of [`type_set`](Self::type_set).
+    pub fn type_set_info(&self) -> TypeSetInfo {
+        let name = self.type_set();
+        TYPE_SET_INFO
+            .into_iter()
+            .find(|t| t.name == name)
+            .unwrap_or(TYPE_SET_INFO[0])
+    }
+
+    /// Pick one of [`TYPE_SETS`]: fonts, scale and tracking, leaving colours alone. Other
+    /// names are ignored.
+    pub fn set_type_set(&self, name: &str) {
+        if let Some(name) = TYPE_SETS.into_iter().find(|t| *t == name) {
+            set_root_attr("data-type", if name == "look" { "" } else { name });
+        }
+    }
+}
+
 /// Applies [`ThemeCustomizer`]'s choices to its children, and marks where the kit's scoped
 /// theme applies (`data-rui-scope`).
 ///
@@ -322,6 +400,7 @@ pub fn ThemeScope(children: Element) -> Element {
             "data-density": value(1),
             "data-theme": value(2),
             "data-preset": value(3),
+            "data-type": value(4),
             style,
             {children}
         }
@@ -348,6 +427,7 @@ pub fn ThemeCustomizer() -> Element {
     rsx! {
         div { class: Styles::dx_theme_customizer,
             PresetPicker {}
+            TypeSetPicker {}
             fieldset { class: Styles::dx_theme_group,
                 legend { "Accent colour" }
                 div { class: Styles::dx_theme_swatches,
@@ -458,6 +538,46 @@ pub fn PresetPicker(
                             value: info.name,
                             checked: preset == info.name,
                             onchange: move |_| theme.set_preset(info.name),
+                        }
+                        span { class: Styles::dx_theme_preset_name, "{info.name}" }
+                        span { class: Styles::dx_theme_preset_fonts, "{info.fonts}" }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Picks the page's type set, one of [`TYPE_SETS`]: a card per set, each in its own fonts.
+/// [`ThemeCustomizer`] shows it after the look picker. Writes the shared [`use_theme`] state.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn TypeSetPicker(
+    /// The group's visible label.
+    #[props(into, default = "Type".to_string())]
+    label: String,
+) -> Element {
+    let theme = use_theme();
+    let current = theme.type_set();
+    let group = crate::components::hooks::use_unique_id("dx-theme-type");
+    rsx! {
+        fieldset { class: Styles::dx_theme_group,
+            legend { "{label}" }
+            div { class: Styles::dx_theme_presets,
+                for info in TYPE_SET_INFO {
+                    label {
+                        class: Styles::dx_theme_preset,
+                        "data-type": if info.name == "look" { None } else { Some(info.name) },
+                        title: info.tagline,
+                        input {
+                            r#type: "radio",
+                            name: "{group}",
+                            value: info.name,
+                            checked: current == info.name,
+                            onchange: move |_| theme.set_type_set(info.name),
                         }
                         span { class: Styles::dx_theme_preset_name, "{info.name}" }
                         span { class: Styles::dx_theme_preset_fonts, "{info.fonts}" }

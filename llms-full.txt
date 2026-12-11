@@ -11757,6 +11757,30 @@ pub const ACCENTS: [&str; 6];
 /// none. docs/BRAND.md describes each.
 pub const PRESETS: [&str; 5];
 
+/// Type sets defined in `theme.css` (`[data-type=...]`): fonts, type scale, weights and
+/// tracking, independent of the colours, so any set goes with any look. `look` sets none and
+/// keeps the look's own fonts (on Tideline's scale). docs/TYPOGRAPHY.md has the specs.
+pub const TYPE_SETS: [&str; 4];
+
+/// One type set, for pickers and docs.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+pub struct TypeSetInfo {
+    /// The `data-type` value (`look` sets none).
+    pub name: &'static str,
+    /// What it is for, in a few words.
+    pub tagline: &'static str,
+    /// The text, heading and code fonts.
+    pub fonts: &'static str,
+    /// Body text size in pixels (`--font-size-body-2`, the kit's default text).
+    pub text_px: u32,
+}
+
+/// [`TYPE_SETS`] with what each one is for, in the same order.
+pub const TYPE_SET_INFO: [TypeSetInfo; 4];
+
 /// One theme preset, for pickers and docs.
 ///
 /// # Stability
@@ -11861,6 +11885,19 @@ pub fn PresetPicker(
     label: String,
 ) -> Element
 
+/// Picks the page's type set, one of [`TYPE_SETS`]: a card per set, each in its own fonts.
+/// [`ThemeCustomizer`] shows it after the look picker. Writes the shared [`use_theme`] state.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn TypeSetPicker(
+    /// The group's visible label.
+    #[props(into, default = "Type".to_string())]
+    label: String,
+) -> Element
+
 /// Saves [`use_theme`]'s choices (mode, preset, accent, density, radius) in the browser's
 /// `localStorage` under `storage_key` (default `"theme"`), and restores them on the next visit. Render it once, next to
 /// `ThemeStyles {}`:
@@ -11885,8 +11922,8 @@ pub fn PersistTheme(
     storage_key: String,
 ) -> Element
 
-/// `mode=dark;preset=reef;accent=blue;density=compact;radius=12` (preset only when it isn't
-/// lagoon, radius only when one was set).
+/// `mode=dark;preset=reef;type=beacon;accent=blue;density=compact;radius=12` (preset only when
+/// it isn't lagoon, type only when one is set, radius only when one was set).
 pub fn encode_theme(theme: &Theme) -> String
 
 /// Applies a value written by [`encode_theme`]. The stored text is user-controlled, so every part

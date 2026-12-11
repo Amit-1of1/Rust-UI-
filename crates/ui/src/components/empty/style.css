@@ -38,6 +38,7 @@
 .dx-empty-title {
   font-family: var(--font-heading, inherit);
   letter-spacing: var(--heading-tracking, normal);
+  font-stretch: var(--heading-stretch, normal);
   color: var(--secondary-color-1);
   font-size: var(--font-size-title-4);
   font-weight: var(--font-weight-semibold);
