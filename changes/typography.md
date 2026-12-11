@@ -4,4 +4,4 @@
 
 ### Changed
 
-- **ui:** Inter now ships as its optical-size file (72 KB instead of 48 KB), so large headings get Inter Display shapes; default heading tracking is -0.011em (was -0.015em), display text -0.022em; Inter's single-storey `a` and round quotes (`cv11`, `ss03`) are on in the default look. `FontFace` has a new `stretch` field.
+- **ui:** Inter now ships as its optical-size file (72 KB instead of 48 KB), so large headings get Inter Display shapes; default heading tracking is -0.011em (was -0.015em), display text -0.022em; Inter's single-storey `a` and round quotes (`cv11`, `ss03`) are on in the default look.
