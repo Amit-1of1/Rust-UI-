@@ -47,11 +47,16 @@ pub fn Pagination(
     children: Element,
 ) -> Element {
     let label = use_ui_strings().pagination;
+    // A default name only when the caller gives none: two `aria-label`s on one element keep
+    // just one, and which depends on the renderer.
+    let named = attributes
+        .iter()
+        .any(|a| a.name == "aria-label" || a.name == "aria-labelledby");
     rsx! {
         nav {
             "data-slot": "pagination",
             role: "navigation",
-            aria_label: label,
+            aria_label: (!named).then_some(label),
             ..merge_attributes(vec![attributes!(div { class: Styles::dx_pagination }), attributes]),
             {children}
         }
