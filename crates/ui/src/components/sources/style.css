@@ -61,10 +61,8 @@
 }
 
 .dx-source-title {
-  overflow: hidden;
   color: var(--secondary-color-2);
   font-weight: var(--font-weight-medium);
-  text-overflow: ellipsis;
 }
 
 a.dx-source-title {
