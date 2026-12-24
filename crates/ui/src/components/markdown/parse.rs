@@ -933,6 +933,54 @@ mod tests {
     }
 
     #[test]
+    fn random_markdown_soup_never_panics_or_links_unsafely() {
+        // Deterministic xorshift over the characters Markdown cares about.
+        let alphabet: Vec<char> = "*_~`[]()<>#>-+|:!\\ \n\n1.aé日javascript:https://".chars().collect();
+        let mut state: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        fn links(blocks: &[Block], out: &mut Vec<String>) {
+            fn inl(inlines: &[Inline], out: &mut Vec<String>) {
+                for i in inlines {
+                    match i {
+                        Inline::Link { href, content } => {
+                            out.push(href.clone());
+                            inl(content, out);
+                        }
+                        Inline::Strong(c) | Inline::Emphasis(c) | Inline::Strike(c) => inl(c, out),
+                        _ => {}
+                    }
+                }
+            }
+            for b in blocks {
+                match b {
+                    Block::Heading { content, .. } | Block::Paragraph(content) => inl(content, out),
+                    Block::List { items, .. } => items.iter().for_each(|i| links(i, out)),
+                    Block::Quote(inner) => links(inner, out),
+                    Block::Table { header, rows, .. } => {
+                        header.iter().for_each(|c| inl(c, out));
+                        rows.iter().flatten().for_each(|c| inl(c, out));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        for _ in 0..3000 {
+            let len = (next() % 120) as usize;
+            let text: String = (0..len).map(|_| alphabet[(next() % alphabet.len() as u64) as usize]).collect();
+            let mut hrefs = Vec::new();
+            links(&parse(&text), &mut hrefs);
+            for href in hrefs {
+                assert!(safe_href(&href), "unsafe href {href:?} from {text:?}");
+            }
+        }
+    }
+
+    #[test]
     fn deep_nesting_does_not_overflow() {
         let quotes = ">".repeat(5000);
         let _ = parse(&quotes);
