@@ -43,8 +43,9 @@ Markdown { text, streaming }   // div aria-busy while streaming
 ## Accessibility
 
 - Role and name: plain document elements, so headings, lists and tables are announced as
-  such. `#` headings start at `heading_level` (default 3) so a reply sits under the page's
-  own headings; levels never pass 6. Table headers are `th scope="col"`.
+  such. The reply's biggest heading becomes `heading_level` (default 3), whether the model
+  wrote `#` or `###`, so a reply sits under the page's own headings and levels never skip
+  or pass 6. Table headers are `th scope="col"`.
 - Inside a [`ChatLog`](chat), the finished reply is announced once, as plain text with its
   author, when `streaming` turns off (like `StreamingText`); fragments never are.
 - Keyboard: links are ordinary links; a wide table scrolls in a focusable wrapper.

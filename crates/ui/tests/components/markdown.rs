@@ -57,6 +57,13 @@ fn markdown_heading_level_shifts_headings() {
 }
 
 #[test]
+fn markdown_headings_are_relative_to_the_biggest() {
+    let html = render(|| rsx! { Markdown { text: "### Plan\n#### Step" } });
+    assert!(html.contains("<h3") && html.contains("<h4"), "{html}");
+    assert!(!html.contains("<h5"), "{html}");
+}
+
+#[test]
 fn markdown_streaming_shows_caret_and_open_code() {
     let html = render(|| rsx! { Markdown { text: "Run:\n```sh\ncargo te", streaming: true } });
     assert!(html.contains("aria-busy=true") || html.contains("aria-busy=\"true\""), "{html}");

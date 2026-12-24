@@ -30,8 +30,9 @@ pub fn Markdown(
     /// More text is still coming: shows a caret and marks the reply busy.
     #[props(default)]
     streaming: bool,
-    /// The heading level a `#` heading gets (default 3, so a reply's headings sit under the
-    /// page's own). `##` is one deeper, and so on, up to 6.
+    /// The heading level the reply's top headings get (default 3, so a reply's headings sit
+    /// under the page's own). Levels are relative: a reply whose biggest heading is `###`
+    /// starts there too, so heading levels never skip. Deeper ones follow, up to 6.
     #[props(default = 3)]
     heading_level: u8,
     /// Announce the finished text inside a `ChatLog` (default).
@@ -62,8 +63,9 @@ pub fn Markdown(
         }
     }));
 
-    let base = heading_level.clamp(1, 6);
     let blocks = blocks.read().clone();
+    // Shift so the reply's biggest heading lands on `heading_level`.
+    let base = heading_level.clamp(1, 6) as i16 - top_heading(&blocks).unwrap_or(1) as i16 + 1;
     rsx! {
         div {
             "data-slot": "markdown",
@@ -78,6 +80,19 @@ pub fn Markdown(
             }
         }
     }
+}
+
+/// The biggest (lowest-numbered) heading level anywhere in the reply.
+fn top_heading(blocks: &[Block]) -> Option<u8> {
+    blocks
+        .iter()
+        .filter_map(|block| match block {
+            Block::Heading { level, .. } => Some(*level),
+            Block::List { items, .. } => items.iter().filter_map(|item| top_heading(item)).min(),
+            Block::Quote(inner) => top_heading(inner),
+            _ => None,
+        })
+        .min()
 }
 
 /// The reply's text without marks, one block per line, for the announcement.
@@ -107,10 +122,10 @@ fn blocks_text(blocks: &[Block]) -> String {
 }
 
 #[component]
-fn BlockView(block: Block, base: u8) -> Element {
+fn BlockView(block: Block, base: i16) -> Element {
     match block {
         Block::Heading { level, content } => {
-            let level = (base + level - 1).min(6);
+            let level = (base + level as i16 - 1).clamp(1, 6);
             let class = Styles::dx_markdown_heading;
             let inner = rsx! { Inlines { content } };
             match level {

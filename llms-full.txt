@@ -9212,8 +9212,9 @@ Markdown { text, streaming }   // div aria-busy while streaming
 ## Accessibility
 
 - Role and name: plain document elements, so headings, lists and tables are announced as
-  such. `#` headings start at `heading_level` (default 3) so a reply sits under the page's
-  own headings; levels never pass 6. Table headers are `th scope="col"`.
+  such. The reply's biggest heading becomes `heading_level` (default 3), whether the model
+  wrote `#` or `###`, so a reply sits under the page's own headings and levels never skip
+  or pass 6. Table headers are `th scope="col"`.
 - Inside a [`ChatLog`](chat), the finished reply is announced once, as plain text with its
   author, when `streaming` turns off (like `StreamingText`); fragments never are.
 - Keyboard: links are ordinary links; a wide table scrolls in a focusable wrapper.
@@ -9252,8 +9253,9 @@ pub fn Markdown(
     /// More text is still coming: shows a caret and marks the reply busy.
     #[props(default)]
     streaming: bool,
-    /// The heading level a `#` heading gets (default 3, so a reply's headings sit under the
-    /// page's own). `##` is one deeper, and so on, up to 6.
+    /// The heading level the reply's top headings get (default 3, so a reply's headings sit
+    /// under the page's own). Levels are relative: a reply whose biggest heading is `###`
+    /// starts there too, so heading levels never skip. Deeper ones follow, up to 6.
     #[props(default = 3)]
     heading_level: u8,
     /// Announce the finished text inside a `ChatLog` (default).
