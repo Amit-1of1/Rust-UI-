@@ -432,3 +432,79 @@ fn theme_ships_a_global_sr_only_class() {
         assert!(block.contains(rule), "{rule} missing from {block}");
     }
 }
+
+/// The `[data-type]` blocks (type sets): each restates every font and size token, so a set
+/// can be switched back inside another, and each of its fonts ships with the kit. Beacon
+/// keeps every size at 13 px or more.
+#[test]
+fn type_sets_are_complete_and_their_fonts_ship() {
+    let theme = outside_fallback(THEME);
+    let blocks: Vec<(String, String)> = theme
+        .split("\n[data-type=\"")
+        .skip(1)
+        .map(|chunk| {
+            let name = chunk[..chunk.find('"').unwrap()].to_string();
+            (name, chunk[..chunk.find('}').unwrap()].to_string())
+        })
+        .collect();
+    let names: Vec<&str> = blocks.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(names, ["tideline", "beacon", "current"]);
+    assert_eq!(
+        ui::prelude::TYPE_SETS[1..],
+        ["tideline", "beacon", "current"]
+    );
+    let faces = ui::fonts::font_face_css();
+    for (name, block) in &blocks {
+        for token in [
+            "--font-sans:",
+            "--font-heading:",
+            "--font-mono:",
+            "--font-features:",
+            "--heading-weight:",
+            "--heading-tracking:",
+            "--tracking-display:",
+            "--tracking-caption:",
+            "--heading-stretch:",
+            "--leading:",
+        ] {
+            assert!(block.contains(token), "{name} sets no {token}");
+        }
+        for size in [
+            "display",
+            "title-1",
+            "title-2",
+            "title-3",
+            "title-4",
+            "body-1",
+            "body-2",
+            "body-3",
+            "caption-1",
+        ] {
+            assert!(
+                block.contains(&format!("--font-size-{size}:")),
+                "{name} {size}"
+            );
+            assert!(
+                block.contains(&format!("--line-height-{size}:")),
+                "{name} {size}"
+            );
+        }
+        for token in ["--font-sans:", "--font-mono:"] {
+            let family = declared(block, token);
+            let first = family.split(',').next().unwrap().trim().trim_matches('"');
+            assert!(
+                faces.contains(&format!("font-family:\"{first}\"")),
+                "{name}: {first} has no @font-face"
+            );
+        }
+        if name == "beacon" {
+            for line in block.lines().filter(|l| l.contains("--font-size-")) {
+                let rem: f64 = declared(line, line.trim().split(':').next().unwrap())
+                    .trim_end_matches("rem")
+                    .parse()
+                    .unwrap();
+                assert!(rem >= 0.8125, "beacon text under 13px: {line}");
+            }
+        }
+    }
+}

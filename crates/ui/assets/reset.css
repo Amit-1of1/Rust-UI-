@@ -15,7 +15,8 @@ html {
   background: var(--primary-color);
   color: var(--secondary-color-4);
   font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
-  line-height: 1.5;
+  line-height: var(--leading, 1.5);
+  font-feature-settings: var(--font-features, normal);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -30,11 +31,16 @@ body {
   font-family: var(--font-heading, inherit);
   font-weight: var(--heading-weight, 700);
   letter-spacing: var(--heading-tracking, normal);
+  font-stretch: var(--heading-stretch, normal);
 }
 :where(h1) { font-size: var(--font-size-title-1); line-height: var(--line-height-title-1); }
 :where(h2) { font-size: var(--font-size-title-2); line-height: var(--line-height-title-2); }
 :where(h3) { font-size: var(--font-size-title-3); line-height: var(--line-height-title-3); }
 :where(h4) { font-size: var(--font-size-title-4); line-height: var(--line-height-title-4); }
+
+:where(table, time, output) {
+  font-variant-numeric: var(--numeric-data, normal);
+}
 
 :where(code, kbd, pre, samp) {
   font-family: var(--font-mono, ui-monospace, monospace);

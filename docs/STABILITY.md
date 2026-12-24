@@ -40,11 +40,13 @@ Everything is young (the kit started on 2026-10-10), so "stable" means "we now t
 | `chart`: `BarChart`, `LineChart`, `AreaChart`, `PieChart`, `RadarChart`, `RadialChart`, `ChartLegend`, `ChartSeries`, `LegendMarker`, `ChartCursor`, `ChartKey` | Kit-written SVG; multi-series, the legend, pie and radial charts are new (charts v2), radar charts and `keyboard` on 2026-10-30, and their props may still change with use. The `--chart-*` tokens are part of the theme contract once the props settle. |
 | `theme_customizer`: `use_theme`, `Theme`, `ThemeMode`, `ThemeScope` (and `ThemeCustomizer`'s markup) | New on 2026-10-14; `ThemeScope` exists for the native renderer, which is itself a preview. `ACCENTS` and `DENSITIES` values are stable (theme contract above). |
 | Theme presets (looks): `PRESETS`, `PRESET_INFO`, `PresetInfo`, `PresetPicker`, `Theme::preset`/`set_preset`/`preset_info`/`radius_override`, `ThemeStyles`'s `preset` and `fonts` props, `ui::fonts`, the `data-preset` attribute and its tokens (`--font-sans`, `--font-heading`, `--font-mono`, `--heading-weight`, `--heading-tracking`), `atoll theme --preset` | New on 2026-11-01 ([BRAND.md](BRAND.md)); preset names, their values and the shipped fonts may change while the look settles. |
+| Type sets: `TYPE_SETS`, `TYPE_SET_INFO`, `TypeSetInfo`, `TypeSetPicker`, `Theme::type_set`/`set_type_set`/`type_set_info`, the `data-type` attribute and its tokens (`--font-features`, `--tracking-display`, `--tracking-caption`, `--heading-stretch`, `--leading`, `--numeric-data`) | New on 2026-12-11 ([TYPOGRAPHY.md](TYPOGRAPHY.md)); set names, sizes and tracking may change while the sets settle. |
 | Foundation tokens (`--unit-x*`, `--layout-*`, `--font-size-*`, `--line-height-*`, `--font-weight-*`, `--color-background-*`, `--color-foreground-*`, `--color-border-*`, `--shadow-*`, `--radius-small|medium|large|full`, `--z-index-*`, `--duration-*`, `--easing-*`); `Container`, `Stack`, `Grid`, `GridItem`, `Text`; `atoll icons` | New on 2026-11-01 ([FOUNDATIONS.md](FOUNDATIONS.md)); names follow Reshaped and are meant to stay, values may still be tuned. |
 | `sound`: `SoundProvider`, `SoundSettings`, `SoundToggle`, `use_sound`, `Sound`, `SoundEvent`, `SoundStyle`, `Note`, `Wave` (`OpenCloseSound`, `MountSound` and `use_toggle_sound*` are internal) | New on 2026-11-01; desktop and native are still silent, and the sets and settings may change with use. |
 | Scoped theme and base styles: `ThemeStyles`'s `scoped` and `reset` props, `THEME_SCOPED_CSS`, `RESET_CSS`, `RESET_SCOPED_CSS`, `set_writes_html`, the `data-rui-scope` attribute `ThemeScope` renders, `reset.css`, and `atoll init --scoped/--reset`, `atoll postbuild --scoped` | New on 2026-10-30 for adding the kit to existing apps ([EXISTING_APP.md](EXISTING_APP.md)); the scope selector and what the reset covers may change with use. |
 | `hooks::use_focus_opener`, `use_return_focus`, `ReturnFocus`, `FocusInside` | New on 2026-10-30: overlays return focus to their opener without a script (native). Built into the kit's overlays; the hook shape may change before your own overlays rely on it. |
 | `atoll add` editing `mod.rs`, the crate root and `Cargo.toml` (`--no-wire` to opt out) | New on 2026-10-30; which files it edits and how it reports a differing pin may change. |
+| Submenus: `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent`, `MenubarSub`, `MenubarSubTrigger`, `MenubarSubContent` | New on 2026-11-01, a patch in our primitives fork ([decision](decisions/2026-11-01-submenus-in-primitives-fork.md)); the hover delays and edge placement may change with use. The menus themselves are stable. |
 | `ToastsExt` and `ToastMessage` | New on 2026-10-14. `ToastProvider` and `use_toast` are stable. |
 | `icons`: `Icon`, `IconData`, `IconNode`, the `icons::lucide` constants (`lucide::CHECK`, `ALL`), the `label` and `mirror_rtl` props and the named `IconSize` steps | New on 2026-10-14 with the generated Lucide set; the data shape may change when Lucide adds new SVG elements. |
 | `ui_strings`: `UiStrings::locale` and the per-language constructors, `LOCALES`, `text_direction` | New on 2026-10-31 (docs/RTL.md); the wording of the drafted translations will change after native-speaker review. |
@@ -54,6 +56,7 @@ Everything is young (the kit started on 2026-10-10), so "stable" means "we now t
 | `hooks::use_unique_id`, `next_unique_id`, `PersistTheme`, `THEME_INIT_SCRIPT`, `encode_theme`, `apply_saved_theme`, `TableQuery` and `DataTable`'s `total_rows`/`on_query_change`/`loading`, `FormState::add_field`/`remove_field` | New on 2026-10-31 (fullstack trial, docs/SSR.md). |
 | `chat`, `chat_composer`, `tool_call`: `ChatLog`, `ChatMessage`, `ChatRole`, `StreamingText`, `TypingIndicator`, `ChatAnnouncer`, `use_chat_announcer`, `ChatComposer`, `composer_key`, `ToolCall`, `ToolStatus`, `AgentSteps`, `AgentStep` | New on 2026-10-30 (agent UI set); props may change once a real agent app uses them (attachments, message grouping, retry). |
 | `Pager`, `page_items`, `CardMedia`, `CarouselItem`'s `media`, `Select`'s `selected` | New on 2026-10-15 (booking and dashboard gaps). |
+| From the core components checklist (docs/CHECKLIST.md): `list` (`List`, `ListItem`, `ListMarker`), `image` (`Image`, `ImageFit`), `AvatarGroup`, `BadgeSize`, `BadgePlacement`, `BadgeAnchor` and Badge's `dot`/`on_dismiss`, `AlertLive`, `AlertActions` and Alert's `icon`, `ProgressSize` and Progress's `label`/`show_value`, `SpinnerSize`, `SkeletonShape`, `LinkVariant` and `TextLink`'s `disabled`, `CheckboxGroup`, Button's `loading`, `BreadcrumbTrail`, `Crumb`, `visible_crumbs`, `BreadcrumbEllipsis`, Pager's `has_next`/`page_sizes`/`page_size`/`on_page_size_change`, Tabs' `stretch`, Carousel's `item_size`, Tooltip's `delay_ms`, `ToastAction` and `notify_action`, `DialogSize`, `DialogFooter`, `DialogClose`, `DialogContentClose`, `FieldSize` and `field_size`, Select's `start`, `CardLink`, `CardGroup` and Card's `horizontal` | New on 2026-11-01; props may change once apps use them. |
 | Feature `native` | Does nothing today and is kept so apps that enable it keep building. Native (Blitz) support is a preview ([NATIVE.md](NATIVE.md)). |
 | Re-exports from `dioxus-primitives` in the prelude (`use_toast`, `ToastOptions`, `ContentSide`) | Their shape follows the pinned primitives rev (our fork). A rev bump that changes them is announced as breaking. |
 
@@ -112,6 +115,7 @@ Everything is young (the kit started on 2026-10-10), so "stable" means "we now t
 - `atoll contract` and the `contract.toml` format (docs/CONTRACTS.md): new on 2026-10-16; steps may be added.
 - `atoll explain` and its `--json` shape: new on 2026-10-30; which errors it explains will grow.
 - `atoll setup-tests`: new on 2026-11-01; which `Cargo.toml` lines it writes may change with atoll-test.
+- `atoll laravel <public> <app>`: new on 2026-12-10; how it edits the root view may change with Laravel for Rust (beta).
 
 ### Internal
 
@@ -123,6 +127,18 @@ Everything is young (the kit started on 2026-10-10), so "stable" means "we now t
 ### Experimental
 
 - Everything (`Screen`, `ScreenBuilder`, the queries, `El`, `Rect`, `kit_css` and the CSS helpers): new on 2026-11-01 ([TESTING.md](TESTING.md)). Method names and failure messages may change with use.
+
+## `atoll-inertia` (`inertia`)
+
+### Experimental
+
+- Everything (`InertiaApp`, `pages!`, `Link`, `use_form`, the hooks, `protocol`, `Transport`): new on 2026-12-10 ([LARAVEL_RUST.md](LARAVEL_RUST.md)). Laravel for Rust is in beta, so this follows it.
+
+## `atoll-admin` (`admin`)
+
+### Experimental
+
+- Everything: a preview, new on 2026-12-10 ([ADMIN.md](ADMIN.md)). The schema format, the generated handlers and the screens will change.
 
 ## Marking experimental items
 

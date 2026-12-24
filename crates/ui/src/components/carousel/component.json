@@ -4,7 +4,7 @@
       "features": [],
       "git": "https://github.com/Amit-1of1/dioxus-components",
       "name": "atoll-primitives",
-      "rev": "cda2513bb8ea0e9d2f72cc85ed966e3b83d4e1ee"
+      "rev": "4deb6720d1a71c369817a9e1f6ec6ae3d9134a4b"
     }
   ],
   "componentDependencies": [
@@ -20,7 +20,8 @@
   "description": "A horizontally scrolling row of slides with scroll snapping and Previous/Next buttons. Nothing auto-plays, so there is no motion to pause.",
   "exclude": [
     "docs.md",
-    "component.json"
+    "component.json",
+    "contract.toml"
   ],
   "globalAssets": [
     "../../../assets/theme.css"
