@@ -4,7 +4,7 @@
       "features": [],
       "git": "https://github.com/Amit-1of1/dioxus-components",
       "name": "atoll-primitives",
-      "rev": "cf9e7909004e60599665ff7de387f8c04cee6dfc"
+      "rev": "f0e2d17318cbde2152a2ecf1906e0ff48f1974e8"
     },
     {
       "name": "dioxus-sdk-time",
