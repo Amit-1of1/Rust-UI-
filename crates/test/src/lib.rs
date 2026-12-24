@@ -38,6 +38,7 @@
 // (Cargo.toml); nothing here calls it, so name it to keep cargo's unused-dependency lint quiet.
 use ui as _;
 
+pub mod agent;
 mod css;
 mod keys;
 mod query;
