@@ -13,8 +13,13 @@ pub fn Breadcrumb(
     children: Element,
 ) -> Element {
     let label = use_ui_strings().breadcrumb;
+    // A default name only when the caller gives none: two `aria-label`s on one element keep
+    // just one, and which depends on the renderer.
+    let named = attributes
+        .iter()
+        .any(|a| a.name == "aria-label" || a.name == "aria-labelledby");
     rsx! {
-        nav { aria_label: label, ..merge_attributes(vec![attributes!(div { class: Styles::dx_breadcrumb }), attributes]),
+        nav { aria_label: (!named).then_some(label), ..merge_attributes(vec![attributes!(div { class: Styles::dx_breadcrumb }), attributes]),
             ol { class: Styles::dx_breadcrumb_list, {children} }
         }
     }

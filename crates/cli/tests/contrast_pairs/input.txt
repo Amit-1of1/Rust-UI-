@@ -58,3 +58,13 @@
 .dx-input:hover:not(:disabled)	light	Text	Selector	#13110e on #f1f0ed	16.54	neutral,preset:lagoon,blue,green,violet,rose,orange
 .dx-input:hover:not(:disabled)	light	Text	Selector	#15110c on #f2f0ec	16.51	preset:driftwood
 .dx-input:hover:not(:disabled)	light	Text	Selector	#161010 on #f3efef	16.50	preset:reef
+.dx-input[aria-invalid="true"]:focus-visible	dark	Focus	Markup	#ed8c81 on #131313	7.67	preset:classic
+.dx-input[aria-invalid="true"]:focus-visible	dark	Focus	Markup	#ed8c81 on #1b1d21	6.95	preset:abyss
+.dx-input[aria-invalid="true"]:focus-visible	dark	Focus	Markup	#ed8c81 on #1e1d1b	6.94	neutral,preset:lagoon,blue,green,violet,rose,orange
+.dx-input[aria-invalid="true"]:focus-visible	dark	Focus	Markup	#ed8c81 on #1f1d1a	6.93	preset:driftwood
+.dx-input[aria-invalid="true"]:focus-visible	dark	Focus	Markup	#ed8c81 on #201c1c	6.95	preset:reef
+.dx-input[aria-invalid="true"]:focus-visible	light	Focus	Markup	#ac312c on #edf0f6	5.70	preset:abyss
+.dx-input[aria-invalid="true"]:focus-visible	light	Focus	Markup	#ac312c on #f1f0ed	5.71	neutral,preset:lagoon,blue,green,violet,rose,orange
+.dx-input[aria-invalid="true"]:focus-visible	light	Focus	Markup	#ac312c on #f2f0ec	5.71	preset:driftwood
+.dx-input[aria-invalid="true"]:focus-visible	light	Focus	Markup	#ac312c on #f3efef	5.70	preset:reef
+.dx-input[aria-invalid="true"]:focus-visible	light	Focus	Markup	#ac312c on #f8f8f8	6.12	preset:classic
