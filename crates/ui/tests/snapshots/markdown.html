@@ -1,0 +1,102 @@
+<div style="display:flex;flex-direction:column;gap:1rem;max-width:40rem;">
+<div data-slot="markdown" class="dx-markdown-css">
+<h5 class="dx-markdown-heading-css" data-level="5">Fixing the date parser
+</h5>
+<p class="dx-markdown-paragraph-css">The test fails because 
+<code class="dx-markdown-inline-code-css">parse
+</code> accepts 
+<strong>month 13
+</strong>. Two changes:
+</p>
+<ol class="dx-markdown-list-css">
+<li>
+<p class="dx-markdown-paragraph-css">Reject months outside 
+<code class="dx-markdown-inline-code-css">1..=12
+</code>.
+</p>
+</li>
+<li>
+<p class="dx-markdown-paragraph-css">Add a test for the edge cases.
+</p>
+</li>
+</ol>
+<div role="group" aria-label="rust" data-slot="code-block" data-language="rust" class="dx-code-block-css dx-markdown-code-css">
+<div class="dx-code-block-header-css">
+<span class="dx-code-block-language-css">rust
+</span>
+<span class="dx-code-block-spacer-css">
+</span>
+<button class="dx-code-block-copy-css" type="button">
+<svg xmlns="http://www.w3.org/2000/svg" width="0.875rem" height="0.875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-stroke="theme" stroke-linecap="round" stroke-linejoin="round" data-icon="copy" aria-hidden="true">
+<rect x="8" y="8" width="14" height="14" rx="2" ry="2">
+</rect>
+<path d="M4 16c-n0.1 0-2-.9-2-2V4c0-n0.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>
+<span aria-live="polite">Copy code
+</span>
+</button>
+</div>
+<pre class="dx-code-block-pre-css" tabindex="0">
+<code class="dx-code-block-code-css" style="--dx-code-digits: 1">
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-text-css">let month = parts.next()?.parse().ok().filter(|m| (1..=12).contains(m))?;
+</span>
+</span>
+</code>
+</pre>
+</div>
+<div class="dx-markdown-table-wrap-css" tabindex="0">
+<table class="dx-markdown-table-css">
+<thead>
+<tr>
+<th scope="col" data-align="start">Input
+</th>
+<th scope="col" data-align="center">Before
+</th>
+<th scope="col" data-align="center">After
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-align="start">
+<code class="dx-markdown-inline-code-css">2026-12-24
+</code>
+</td>
+<td data-align="center">ok
+</td>
+<td data-align="center">ok
+</td>
+</tr>
+<tr>
+<td data-align="start">
+<code class="dx-markdown-inline-code-css">2026-13-01
+</code>
+</td>
+<td data-align="center">ok
+</td>
+<td data-align="center">
+<em>rejected
+</em>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote class="dx-markdown-quote-css">
+<p class="dx-markdown-paragraph-css">Raw HTML like &#60;b&#62;this&#60;/b&#62; and links like this stay harmless text.
+</p>
+</blockquote>
+<p class="dx-markdown-paragraph-css">See the 
+<a class="dx-markdown-link-css" href="https://doc.rust-lang.org/std/primitive.str.html#method.parse" rel="noopener noreferrer nofollow">Rust docs
+</a> for 
+<code class="dx-markdown-inline-code-css">str::parse
+</code>.
+</p>
+</div>
+<div>
+<button class="dx-button-css" data-size="sm" data-style="outline">Replay as a stream
+</button>
+</div>
+</div>
