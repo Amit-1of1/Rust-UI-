@@ -107,15 +107,15 @@
   font-size: var(--font-size-body-2);
   line-height: var(--line-height-body-2);
 }
-.dx-text[data-variant="display"] { font-size: var(--font-size-display); line-height: var(--line-height-display); font-family: var(--font-heading, inherit); font-weight: var(--heading-weight, 700); letter-spacing: var(--heading-tracking, normal); }
-.dx-text[data-variant="title-1"] { font-size: var(--font-size-title-1); line-height: var(--line-height-title-1); font-family: var(--font-heading, inherit); font-weight: var(--heading-weight, 700); letter-spacing: var(--heading-tracking, normal); }
-.dx-text[data-variant="title-2"] { font-size: var(--font-size-title-2); line-height: var(--line-height-title-2); font-family: var(--font-heading, inherit); font-weight: var(--heading-weight, 700); letter-spacing: var(--heading-tracking, normal); }
-.dx-text[data-variant="title-3"] { font-size: var(--font-size-title-3); line-height: var(--line-height-title-3); font-family: var(--font-heading, inherit); font-weight: var(--heading-weight, 700); letter-spacing: var(--heading-tracking, normal); }
-.dx-text[data-variant="title-4"] { font-size: var(--font-size-title-4); line-height: var(--line-height-title-4); font-family: var(--font-heading, inherit); font-weight: var(--font-weight-semibold); letter-spacing: var(--heading-tracking, normal); }
+.dx-text[data-variant="display"] { font-size: var(--font-size-display); line-height: var(--line-height-display); font-family: var(--font-heading, inherit); font-weight: var(--heading-weight, 700); letter-spacing: var(--tracking-display, var(--heading-tracking, normal)); font-stretch: var(--heading-stretch, normal); }
+.dx-text[data-variant="title-1"] { font-size: var(--font-size-title-1); line-height: var(--line-height-title-1); font-family: var(--font-heading, inherit); font-weight: var(--heading-weight, 700); letter-spacing: var(--heading-tracking, normal); font-stretch: var(--heading-stretch, normal); }
+.dx-text[data-variant="title-2"] { font-size: var(--font-size-title-2); line-height: var(--line-height-title-2); font-family: var(--font-heading, inherit); font-weight: var(--heading-weight, 700); letter-spacing: var(--heading-tracking, normal); font-stretch: var(--heading-stretch, normal); }
+.dx-text[data-variant="title-3"] { font-size: var(--font-size-title-3); line-height: var(--line-height-title-3); font-family: var(--font-heading, inherit); font-weight: var(--heading-weight, 700); letter-spacing: var(--heading-tracking, normal); font-stretch: var(--heading-stretch, normal); }
+.dx-text[data-variant="title-4"] { font-size: var(--font-size-title-4); line-height: var(--line-height-title-4); font-family: var(--font-heading, inherit); font-weight: var(--font-weight-semibold); letter-spacing: var(--heading-tracking, normal); font-stretch: var(--heading-stretch, normal); }
 .dx-text[data-variant="body-1"] { font-size: var(--font-size-body-1); line-height: var(--line-height-body-1); }
 .dx-text[data-variant="body-2"] { font-size: var(--font-size-body-2); line-height: var(--line-height-body-2); }
 .dx-text[data-variant="body-3"] { font-size: var(--font-size-body-3); line-height: var(--line-height-body-3); }
-.dx-text[data-variant="caption-1"] { font-size: var(--font-size-caption-1); line-height: var(--line-height-caption-1); }
+.dx-text[data-variant="caption-1"] { font-size: var(--font-size-caption-1); line-height: var(--line-height-caption-1); letter-spacing: var(--tracking-caption, normal); }
 .dx-text[data-color="neutral"] { color: var(--color-foreground-neutral); }
 .dx-text[data-color="faded"] { color: var(--color-foreground-neutral-faded); }
 .dx-text[data-color="primary"] { color: var(--color-foreground-primary); }

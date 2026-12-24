@@ -95,6 +95,7 @@
   font-family: var(--font-heading);
   font-weight: var(--heading-weight, 600);
   letter-spacing: var(--heading-tracking, normal);
+  font-stretch: var(--heading-stretch, normal);
   text-transform: capitalize;
 }
 
