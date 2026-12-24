@@ -38,6 +38,16 @@
 .dx-avatar-label	light	Text	Markup	#211f1b on #ffffff	16.45	neutral,preset:lagoon,blue,green,violet,rose,orange
 .dx-avatar-label	light	Text	Markup	#231f19 on #ffffff	16.39	preset:driftwood
 .dx-avatar-label	light	Text	Markup	#241d1d on #ffffff	16.55	preset:reef
+.dx-avatar-more	dark	Text	Selector	#d4d4d4 on #262626	10.21	preset:classic
+.dx-avatar-more	dark	Text	Selector	#ebeef5 on #27292e	12.53	preset:abyss
+.dx-avatar-more	dark	Text	Selector	#f0eeeb on #2a2926	12.56	neutral,preset:lagoon,blue,green,violet,rose,orange
+.dx-avatar-more	dark	Text	Selector	#f1eee9 on #2b2825	12.66	preset:driftwood
+.dx-avatar-more	dark	Text	Selector	#f2eded on #2c2828	12.57	preset:reef
+.dx-avatar-more	light	Text	Selector	#111111 on #f5f5f5	17.32	preset:classic
+.dx-avatar-more	light	Text	Selector	#1c1f27 on #e5e8ed	13.41	preset:abyss
+.dx-avatar-more	light	Text	Selector	#211f1b on #e9e7e5	13.34	neutral,preset:lagoon,blue,green,violet,rose,orange
+.dx-avatar-more	light	Text	Selector	#231f19 on #eae7e3	13.30	preset:driftwood
+.dx-avatar-more	light	Text	Selector	#241d1d on #ebe7e6	13.48	preset:reef
 .dx-avatar[data-state="empty"]	dark	Text	Selector	#d4d4d4 on #3e3e3e	7.22	preset:classic
 .dx-avatar[data-state="empty"]	dark	Text	Selector	#ebeef5 on #4d5055	6.97	preset:abyss
 .dx-avatar[data-state="empty"]	dark	Text	Selector	#f0eeeb on #514f4d	7.04	neutral,preset:lagoon,blue,green,violet,rose,orange
