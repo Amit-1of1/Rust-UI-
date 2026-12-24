@@ -1,3 +1,8 @@
+# value_replay checks MotionValue (value.rs, not mutated here) by walking every sequence of up
+# to six steps: 35 s in a debug build, past the 10 s timeout, so the unmutated baseline "timed
+# out". The mutated files (physics.rs, drag.rs) are pinned by the other test targets.
+additional_cargo_test_args = ["--lib", "--test", "motion", "--test", "mutants"]
+
 # cargo-mutants (docs/notes/mutation-testing.md). These mutants can't change anything a caller
 # can observe, so no test can kill them; each line says why.
 exclude_re = [
