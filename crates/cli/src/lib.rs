@@ -24,6 +24,7 @@ pub mod font;
 pub mod icons;
 pub mod import;
 pub mod info;
+pub mod laravel;
 pub mod llms;
 pub mod logo;
 pub mod manifest;
