@@ -339,6 +339,16 @@ impl ChatRole {
 #[derive(Clone, PartialEq)]
 struct MessageAuthor(String);
 
+/// The author of the enclosing [`ChatMessage`], if any. Content that announces itself when
+/// it finishes (like [`StreamingText`] or a `Markdown` reply) uses it to say who wrote it.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+pub fn use_message_author() -> Option<String> {
+    try_use_context::<Signal<MessageAuthor>>().map(|author| author.read().0.clone())
+}
+
 fn next_id() -> u64 {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     NEXT.fetch_add(1, Ordering::Relaxed)

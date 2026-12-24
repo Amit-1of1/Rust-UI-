@@ -48,6 +48,7 @@ Paths are relative to the repository root. `atoll docs <name>` prints a componen
 - [Chat composer](llms/chat_composer.md): The message box of a chat
 - [Checkbox](llms/checkbox.md): The Checkbox component is used to create an accessible checkbox input
 - [Chips](llms/chips.md): A row of on/off chips for filters and multi-choice tags
+- [Code block](llms/code_block.md): Code, terminal output, logs or a diff, in a scrollable block with an optional title, line numbers, highlighted lines and a copy button
 - [Collapsible](llms/collapsible.md): The `Collapsible` component allows users to create expandable sections that can be toggled open or closed
 - [Color picker](llms/color_picker.md): Color picker used when the user needs to make a customized color selection
 - [Combobox](llms/combobox.md): The Combobox component is an autocomplete input with a filterable popup list
@@ -77,6 +78,7 @@ Paths are relative to the repository root. `atoll docs <name>` prints a componen
 - [Layout](llms/layout.md): Page structure on the kit's foundations ([Foundations](../../../../docs/FOUNDATIONS.md)):
 - [Link](llms/link.md): `TextLink`: an inline text link, a plain `<a href>` with an underline, the kit's text colour and a visible focus ring
 - [List](llms/list.md): A bulleted, numbered or plain list of items
+- [Markdown](llms/markdown.md): A reply written in Markdown, the way language models write, shown as formatted text: headings, paragraphs, bulleted and numbered lists, quotes, tables, rules, links, inline code, bold, italic and strike-through
 - [Marquee](llms/marquee.md): A looping auto-scrolling strip (logos, quotes)
 - [Menubar](llms/menubar.md): The Menubar component can be used to display a menu bar with collapsible menus
 - [MultiSelect](llms/multi_select.md): Pick several options from a list
@@ -98,6 +100,7 @@ Paths are relative to the repository root. `atoll docs <name>` prints a componen
 - [SkipLink](llms/skip_link.md): `SkipLink` is a "Skip to content" link that stays hidden until it has keyboard focus, then appears in the corner, so keyboard users can jump past the header and navigation
 - [Slider](llms/slider.md): The slider component allows users to select a value from a range by sliding a handle along a track
 - [Sound](llms/sound.md): Interface sounds for presses, switches, dialogs, notices, success and errors, in three sets: **Ripple** (soft water drops), **Glass** (bright chimes) and **Driftwood** (warm marimba and wood)
+- [Sources](llms/sources.md): The pages an answer used, as a numbered list, and the citations that point to them
 - [Spinner](llms/spinner.md): A loading indicator for waits of unknown length
 - [Status](llms/status.md): A coloured dot plus required text label (idle, online, degraded, down)
 - [Stepper](llms/stepper.md): A multi-step progress indicator with Back/Next control via `use_stepper()`
@@ -1757,6 +1760,29 @@ Calendar {
 
 The styled `Calendar` and `RangeCalendar` render a complete month view by default, including the header, navigation, month/year selectors, and date grid.
 
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Date grid (as in the APG date picker dialog)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) pattern. Roles: `application`, `grid`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| ArrowRight | On a day | Moves to the next day. | yes |
+| ArrowLeft | On a day | Moves to the previous day. | yes |
+| ArrowDown | On a day | Moves to the same day next week. | yes |
+| ArrowUp | On a day | Moves to the same day last week. | yes |
+| Shift + ArrowDown | On a day | Moves to the same day next month, turning the page. | yes |
+| Shift + ArrowUp | On a day | Moves to the same day last month, turning the page. | yes |
+| Enter | On a day | Selects it (pressing it again clears the selection). | yes |
+| Space | On a day | Selects it, like Enter. | yes |
+
+Known gaps:
+
+- PageUp and PageDown (previous/next month) are missing; Shift+ArrowUp/Down change the month instead.
+- Shift+PageUp and Shift+PageDown (previous/next year) are missing.
+- Home and End (first/last day of the week) are missing.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
+
 ## API
 
 ```rust
@@ -2205,12 +2231,27 @@ Slides are 80% of the carousel's width by default, so the next one peeks in and 
 ## Accessibility
 
 - Role and name: a `section` with `aria-roledescription="carousel"` named by `label`; the scrolling track is a focusable group; each slide is `aria-roledescription="slide"` with your `label`.
-- Keyboard: focus the track and use the arrow keys (native scrolling), or Tab to the Previous/Next buttons.
+- Scrolling: focus the track and use the arrow keys (native scrolling).
 - Reduced motion: scrolling is instant instead of smooth.
 
 ## Source
 
 Original to this repo. The pattern follows the WAI-ARIA carousel practices; Rust/UI's `carousel.rs` was used only to see the feature set.
+
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) pattern. Roles: `group`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| Tab | On the slide track | Moves to Previous, then Next (the track is one tab stop). | yes |
+
+Known gaps:
+
+- Previous and Next change nothing a screen reader is told: the visible slide is not marked and nothing is announced.
+- Arrow keys on the track scroll it natively; there is no slide-by-slide keyboard step.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -2847,6 +2888,14 @@ pub enum ChatRole {
     System,
 }
 
+/// The author of the enclosing [`ChatMessage`], if any. Content that announces itself when
+/// it finishes (like [`StreamingText`] or a `Markdown` reply) uses it to say who wrote it.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+pub fn use_message_author() -> Option<String>
+
 /// One message in a [`ChatLog`]: an `article` named by its author, so screen reader users can
 /// move from message to message and hear who wrote each.
 ///
@@ -3438,6 +3487,168 @@ pub fn Demo() -> Element {
 
 ---
 
+# Code block
+
+- Copy into your app: `atoll add code_block` or `dx components add code_block --git https://github.com/Amit-1of1/Rust-UI-` (also copies `hooks`, `icons`, `tool_call`, `ui_strings`).
+- Import: `use crate::components::code_block::*;` after copying, or `use ui::prelude::*;` with the `atoll-ui` crate.
+
+Code, terminal output, logs or a diff, in a scrollable block with an optional title, line
+numbers, highlighted lines and a copy button. The text is shown exactly as given: nothing in
+it is run or read as markup, so it is safe for a model's output. With `diff: true`, lines
+starting with `+` and `-` are marked as added and removed. `compact` is the small size for
+tool output inside a [`ToolCall`](tool_call).
+
+```rust
+CodeBlock { title: "src/main.rs", language: "rust", code: source, line_numbers: true, highlight: vec![3] }
+CodeBlock { language: "diff", code: patch, diff: true }
+CodeBlock { language: "sh", code: "cargo test", compact: true }
+```
+
+## Component Structure
+
+```rust
+CodeBlock {               // div role="group" named by title or language
+    // header: title, language, `actions`, copy button
+    // pre tabindex="0" > code > one line element per line
+}
+```
+
+## Accessibility
+
+- Role and name: a `group` named by `title` (or `language`) when one is given. The code is a
+  `pre`/`code` with `tabindex="0"`, so the keyboard can reach and scroll a long block.
+- Line numbers are `aria-hidden` and not selectable, so a copy or a screen reader gets only
+  the code.
+- Diff lines are `<ins>` and `<del>`, which some screen readers announce, and keep their `+`
+  and `-`, so colour is never the only cue. Forced-colours mode outlines them instead.
+- The copy button says "Copy code", then "Copied" in a polite live region (strings
+  `copy_code`, `copied`). It works on the web (Clipboard API, secure context); on desktop and
+  native it does nothing, and the text stays selectable.
+- Keyboard: Tab to the copy button and to the code; arrow keys scroll it.
+- Reduced motion: no motion.
+
+Syntax colouring is not built in (it would add a large grammar crate to every app); the
+`data-language` attribute is there for an app that adds its own.
+
+## Source
+
+Original to this repo. The feature list (title, line numbers, highlighted and diff lines,
+copy) follows shadcn/ui's Code Block (MIT, October 2026); no code was copied.
+
+## Stability
+
+Experimental: new on 2026-12-24 (docs/STABILITY.md).
+
+## API
+
+```rust
+/// What a line of a diff does.
+pub enum DiffLine {
+    /// A line starting with `+` (not the `+++` file header).
+    Added,
+    /// A line starting with `-` (not the `---` file header).
+    Removed,
+    /// A `@@ ... @@` hunk header or a `+++`/`---`/`diff` file header.
+    Header,
+    /// Unchanged context.
+    Context,
+}
+
+/// Code, terminal output, logs or a diff, in a scrollable block with an optional title,
+/// line numbers, highlighted lines and a copy button.
+///
+/// The text is shown as it is: nothing in it is run or read as markup. With `diff`, lines
+/// starting with `+` and `-` are marked as added and removed (`<ins>`/`<del>`, so a screen
+/// reader can say so, and the `+`/`-` stays visible, so colour is never the only cue).
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn CodeBlock(
+    /// The text to show. Trailing newlines are dropped.
+    #[props(into)]
+    code: String,
+    /// The language, shown in the header ("rust", "sh") and set as `data-language`.
+    #[props(into)]
+    language: Option<String>,
+    /// A header title, such as a file name. Also names the block for screen readers.
+    #[props(into)]
+    title: Option<String>,
+    /// Show line numbers. They are not selected or copied with the code.
+    #[props(default)]
+    line_numbers: bool,
+    /// Lines to highlight, counted from 1.
+    #[props(default)]
+    highlight: Vec<usize>,
+    /// Treat the code as a unified diff.
+    #[props(default)]
+    diff: bool,
+    /// Wrap long lines instead of scrolling sideways.
+    #[props(default)]
+    wrap: bool,
+    /// Show the copy button (web only; elsewhere the text stays selectable).
+    #[props(default = true)]
+    copy: bool,
+    /// Smaller type and padding, for tool output inside a [`ToolCall`](crate::components::tool_call::ToolCall).
+    #[props(default)]
+    compact: bool,
+    /// The first line's number.
+    #[props(default = 1)]
+    start_line: usize,
+    /// Buttons for the header, before the copy button.
+    actions: Option<Element>,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element
+```
+
+## Example
+
+```rust
+use crate::components::code_block::*;
+use dioxus::prelude::*;
+
+const SOURCE: &str = r#"use atoll::prelude::*;
+
+#[component]
+fn Greeting(name: String) -> Element {
+    rsx! { Button { "Hello, {name}" } }
+}"#;
+
+const PATCH: &str = r#"@@ -12,7 +12,7 @@ fn parse(s: &str) -> Option<Date> {
+     let mut parts = s.split('-');
+     let year = parts.next()?.parse().ok()?;
+-    let month = parts.next()?.parse().ok()?;
++    let month = parts.next()?.parse().ok().filter(|m| (1..=12).contains(m))?;
+     let day = parts.next()?.parse().ok()?;
+     Date::new(year, month, day)
+ }"#;
+
+#[component]
+pub fn Demo() -> Element {
+    rsx! {
+        div { display: "flex", flex_direction: "column", gap: "1rem", max_width: "40rem",
+            CodeBlock {
+                title: "src/greeting.rs",
+                language: "rust",
+                code: SOURCE,
+                line_numbers: true,
+                highlight: vec![5],
+            }
+            CodeBlock {
+                title: "src/date.rs",
+                language: "diff",
+                code: PATCH,
+                diff: true,
+            }
+            CodeBlock { language: "sh", code: "cargo run -p atoll-cli -- add code_block", compact: true }
+        }
+    }
+}
+```
+
+---
+
 # Collapsible
 
 - Copy into your app: `atoll add collapsible` or `dx components add collapsible --git https://github.com/Amit-1of1/Rust-UI-` (also copies `icons`).
@@ -3568,6 +3779,34 @@ ColorPickerRoot {
 
 If you only need to add content after the default controls, pass children to
 `ColorPicker`; they will be appended inside the default popover.
+
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Slider (hue) and 2D slider (colour area) in a non-modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) pattern. Roles: `group`, `dialog`, `slider`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| Enter | On the swatch button | Opens the picker. | yes |
+| Escape | In the open picker | Closes it and returns focus to the swatch button. | yes |
+| ArrowRight | On the hue slider | Increases the hue by 1 degree. | yes |
+| ArrowLeft | On the hue slider | Decreases the hue by 1 degree. | yes |
+| Shift + ArrowRight | On the hue slider | Increases the hue by 10 degrees, up to 360 (Shift+ArrowLeft decreases). | yes |
+| ArrowRight | On the colour area | Raises the saturation one step and moves focus to the saturation input, which announces it. | yes |
+| ArrowUp | On the colour area | Raises the brightness (value) one step and moves focus to the value input. | yes |
+| ArrowUp | On the saturation input | Raises the value and moves focus to the value input (the cross axis). | yes |
+| ArrowRight | On the value input | Raises the saturation and moves focus to the saturation input. | yes |
+
+States:
+
+- `open`: The picker's popover is shown.
+- `closed`: Only the swatch button is shown.
+
+Known gaps:
+
+- Hue slider: no Home, End, PageUp or PageDown.
+- Colour area: no Home, End, PageUp or PageDown; its focusable thumb has no role (only aria-label "Color area").
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -4457,10 +4696,11 @@ rsx! {
 
 On the server, `table_view(&columns, &all_rows, &q.query, q.sort, q.page, q.page_size)` applies the same filter and sort rules to rows in memory; with a database, turn `TableQuery` into `WHERE`/`ORDER BY`/`LIMIT q.page_size OFFSET q.offset()`. Selection is per page in server mode (it clears when a new page arrives). In the fullstack trial this took a 20,000-customer page from a 4.4 MB HTML response to 44 KB.
 
+To send the query to a server function or keep it in the address bar (so a filtered, sorted page can be shared or reloaded), `q.to_query_string()` gives `q=ada&sort=1&dir=desc&page=2&size=25` and `TableQuery::from_query_string(&s, 25)` reads it back; a hand-edited string never fails, bad parts fall back to the defaults.
+
 ## Accessibility
 
 - Role and name: a native `<table>` with a `<caption>`; sortable headers are buttons inside `<th scope="col" aria-sort>`; the filter has an `aria-label`; each row checkbox is named after the row's first cell, and the header checkbox is "Select all rows on this page".
-- Keyboard: everything is a native control (Tab, Space, Enter).
 - Column menu: native checkboxes named after their column in a popover. Resize handles are focusable `role="separator"` elements named "Resize <column>", with `aria-valuenow` (the width in pixels) and `aria-valuemin`.
 - Virtualised: the scroll box is a focusable `role="region"` named by the caption, so keyboard users can scroll it; the table has `aria-rowcount` and rows `aria-rowindex`.
 - Status: "Showing 1–5 of 14 rows" and the selected count are in a `role="status"` region, so filter results are announced. While `loading` it reads "Loading" and the table has `aria-busy`.
@@ -4473,6 +4713,27 @@ Original to this repo (sorting headers come from our `Table`). The feature set f
 ## Stability
 
 Experimental. The column API, the `toolbar` slot, column visibility, resizing, export and virtual rows are new and may change in any release; see `docs/STABILITY.md` in the kit repository.
+
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Sortable table](https://www.w3.org/WAI/ARIA/apg/patterns/table/) pattern. Roles: `separator`, `status`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| Enter | On a sortable column's header button | Sorts by that column, ascending; again, descending. | yes |
+| Space | On a sortable column's header button | Sorts by that column, like Enter. | yes |
+| Space | On a row's checkbox | Selects or deselects the row; the status line counts the selection. | yes |
+| Home | On a column's resize handle | Shrinks the column to its minimum width. | yes |
+| ArrowRight | On a column's resize handle | Widens the column by 16 px (on right-to-left pages the handle still moves the way the arrow points). | yes |
+| ArrowLeft | On a column's resize handle | Narrows the column by 16 px, down to its minimum. | yes |
+| Shift + ArrowRight | On a column's resize handle | Widens the column by 64 px (Shift+ArrowLeft narrows). | yes |
+
+Known gaps:
+
+- No arrow-key navigation between cells (it is a table, not an APG grid); Tab reaches each control.
+- Column resize has no End key (Home sets the minimum width).
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -4772,6 +5033,33 @@ Name a picker from its visible label: `DateRangePicker { aria_labelledby: "dates
 
 `DateRangeField` (in the form component) binds a `DateRangePicker` to a `use_form` field, labelled, described and validated like the other fields. Its value is `2026-10-15/2026-10-20`; `format_iso_date_range` and `parse_iso_date_range` write and read that, and `format_iso_date` / `parse_iso_date` do the same for one date (`2026-10-15`, the `<input type="date">` format).
 
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Spinbutton segments with a calendar popover](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) pattern. Roles: `group`, `spinbutton`, `dialog`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| ArrowRight | On a segment | Moves to the next segment (year, month, day). | yes |
+| ArrowLeft | On a segment | Moves to the previous segment. | yes |
+| Enter | On a segment | Moves to the next segment. | yes |
+| ArrowUp | On an empty segment | Fills it with today's value; on a filled one, adds one, wrapping at the end of the range. | yes |
+| ArrowDown | On an empty segment | Fills it with today's value; on a filled one, subtracts one, wrapping at the start. | yes |
+| Enter | On the calendar button | Opens the calendar. | yes |
+| Escape | In the open calendar | Closes it and returns focus to the calendar button. | yes |
+
+States:
+
+- `open`: The calendar popover is shown.
+- `closed`: Only the segments and the calendar button are shown.
+
+Known gaps:
+
+- No Home or End on a segment (APG spinbutton: minimum and maximum).
+- No PageUp or PageDown on a segment.
+- Typing digits, Backspace and Delete are not covered by a row yet.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
+
 ## API
 
 ```rust
@@ -4996,7 +5284,6 @@ In a `use_form` form, use `DateTimeField { field, label: "Departure" }`: the fie
 ## Accessibility
 
 - Role and name: a `role="group"` named by `label` (default "Date and time") or by a visible label through `labelled_by`, with the description and error in `aria-describedby`. Inside are the date picker's group and the time picker's group; see their docs.
-- Keyboard: as `DatePicker` and `TimePicker`; Tab moves from the date segments to the calendar button to the time segments.
 - `DateTimeField` validates when focus leaves the whole picker, calendar included, and a failed submit focuses the hours (the date segments come from dioxus-primitives and cannot be focused from outside).
 - Reduced motion: the calendar popover's fade follows `DatePicker`.
 
@@ -5007,6 +5294,24 @@ Original to this repo; composes the kit's `DatePicker` and `TimePicker`.
 ## Stability
 
 Experimental. New on 2026-10-15; see `docs/STABILITY.md` in the kit repository.
+
+## Keyboard and accessibility
+
+Pattern: Group of a date picker and a time picker. Roles: `group`, `spinbutton`. Works on native (Blitz): partly.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| ArrowRight | In the date or time half | Moves to the next segment of that half. | yes |
+| Tab | On the last date segment | Moves to the calendar button, then to the first time segment. | not yet |
+| Shift + Tab | On the first time segment | Moves back to the calendar button. | yes |
+
+Known gaps:
+
+- Arrow keys do not cross from the date half to the time half; Tab does.
+
+Native: Tab from the last date segment does not reach the calendar button on Blitz yet.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -5376,6 +5681,32 @@ DragAndDropList {
     is_removable
 }
 ```
+
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Listbox with rearrangeable options (keyboard drag and drop)](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) pattern. Roles: `status`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| ArrowDown | On an item | Moves focus to the next item. | yes |
+| ArrowUp | On an item | Moves focus to the previous item. | yes |
+| Home | On an item | Moves focus to the first item. | yes |
+| End | On an item | Moves focus to the last item. | yes |
+| Enter | On an item | Lifts it; Enter again drops it where it now is and announces the move. | yes |
+| Space | On an item | Lifts or drops it, like Enter. | yes |
+| ArrowDown | While an item is lifted | Moves it one place down (ArrowUp moves it up) and announces the new position. | yes |
+| Escape | While an item is lifted | Puts it back where it started and announces that. | yes |
+
+States:
+
+- `lifted`: The first item is picked up and moves with the arrow keys.
+
+Known gaps:
+
+- No typeahead.
+- While an item is lifted, the arrow keys wrap from the last position to the first.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -7088,6 +7419,29 @@ HoverCard {
 
 `HoverCardTrigger` is itself focusable (`role="button"`, `tabindex="0"`), so keyboard users can open the card. A button or link inside it is a control inside a control (axe `nested-interactive`), and screen readers announce it badly. Put text, an avatar or an icon directly inside the trigger, and put links and buttons inside `HoverCardContent` (or next to the trigger).
 
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Hover card (tooltip-like, opens on focus)](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) pattern. Roles: `button`, `tooltip`. Works on native (Blitz): not yet.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| Tab | On the trigger, with the card open | Moves focus on and closes the card (focusing the trigger opens it). | not yet |
+
+States:
+
+- `open`: The card is shown.
+- `closed`: Only the trigger is shown.
+
+Known gaps:
+
+- Escape does not close the card (APG tooltip: Escape dismisses).
+- The trigger has role=button but Enter and Space do nothing.
+- The card's content can't be reached by keyboard: it closes as soon as focus leaves the trigger.
+
+Native: On Blitz the card stays open when focus tabs away from the trigger.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
+
 ## API
 
 ```rust
@@ -7847,12 +8201,29 @@ Typing advances to the next box; Backspace on an empty box clears and goes back;
 ## Accessibility
 
 - Role and name: a `role="group"` named by `label`; every box is a real `<input>` named "label, character n of N".
-- Keyboard: as above; Tab leaves the group normally.
 - Reduced motion: no animation.
 
 ## Source
 
 Original to this repo. Rust/UI has an `input_otp` driven by a wasm-bindgen DOM controller; this one is plain Dioxus state and native inputs.
+
+## Keyboard and accessibility
+
+Pattern: One-time code input (group of text boxes). Roles: `group`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| ArrowRight | In a box | Moves to the next box (stops at the last). | yes |
+| ArrowLeft | In a box | Moves to the previous box (stops at the first). | yes |
+| Home | In a box | Moves to the first box. | yes |
+| End | In a box | Moves to the last box. | yes |
+| Backspace | In an empty box | Clears the box before it and moves there. | yes |
+
+Known gaps:
+
+- Delete does nothing special (only Backspace clears and moves back).
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -8793,6 +9164,243 @@ pub fn Demo() -> Element {
 
 ---
 
+# Markdown
+
+- Copy into your app: `atoll add markdown` or `dx components add markdown --git https://github.com/Amit-1of1/Rust-UI-` (also copies `chat`, `code_block`, `ui_strings`).
+- Import: `use crate::components::markdown::*;` after copying, or `use ui::prelude::*;` with the `atoll-ui` crate.
+
+A reply written in Markdown, the way language models write, shown as formatted text:
+headings, paragraphs, bulleted and numbered lists, quotes, tables, rules, links, inline
+code, bold, italic and strike-through. Fenced code becomes a [`CodeBlock`](code_block)
+(a `diff` fence becomes a diff). Use it for an assistant's message inside a
+[`ChatMessage`](chat), or for any text from outside the app.
+
+```rust
+ChatMessage { role: ChatRole::Assistant, author: "Atoll",
+    Markdown { text: reply(), streaming: streaming() }
+}
+```
+
+## Safe for untrusted text
+
+It reads Markdown into a tree and renders elements; it never sets HTML. Tags in the text
+(`<img onerror=...>`, `<script>`) are shown as text. Links keep only `http`, `https`,
+`mailto` and in-app addresses (`/path`, `#id`, `?q`); a `javascript:` or `data:` link shows
+its words without the link. Links get `rel="noopener noreferrer nofollow"`.
+
+## Streaming
+
+Pass everything received so far with `streaming: true`; it re-reads the whole text each time.
+Half-written marks (`**bol`) stay plain until they close, a code fence shows as a code block
+as soon as it opens, and a table appears once its `|---|` row arrives. While streaming, a
+caret shows at the end and the block is `aria-busy`. The reader in `markdown::parse` is
+public, with tests that every prefix of a reply parses.
+
+## Supported Markdown
+
+CommonMark's common parts plus GitHub tables and strike-through. Not supported: raw HTML
+(shown as text), reference-style links, images (shown as their link), footnotes, task-list
+checkboxes and setext (underlined) headings.
+
+## Component Structure
+
+```rust
+Markdown { text, streaming }   // div aria-busy while streaming
+//  h3..h6, p, ul/ol > li, blockquote, table (scrollable wrapper), hr, CodeBlock
+```
+
+## Accessibility
+
+- Role and name: plain document elements, so headings, lists and tables are announced as
+  such. `#` headings start at `heading_level` (default 3) so a reply sits under the page's
+  own headings; levels never pass 6. Table headers are `th scope="col"`.
+- Inside a [`ChatLog`](chat), the finished reply is announced once, as plain text with its
+  author, when `streaming` turns off (like `StreamingText`); fragments never are.
+- Keyboard: links are ordinary links; a wide table scrolls in a focusable wrapper.
+- Reduced motion: the streaming caret stops blinking.
+
+## Source
+
+Original to this repo: the reader is written from the CommonMark spec (no parser crate, so
+no added download and no HTML output to sanitise).
+
+## Stability
+
+Experimental: new on 2026-12-24 (docs/STABILITY.md).
+
+## API
+
+```rust
+/// A reply written in Markdown (what language models write), shown as formatted text:
+/// headings, paragraphs, lists, quotes, tables, links, and code in a [`CodeBlock`].
+///
+/// Safe for untrusted text: it never renders HTML from the reply (tags stay visible as
+/// text) and only keeps links to web pages, mail and the app itself (`javascript:` and
+/// similar links become plain text). Made for streaming: pass everything received so far
+/// with `streaming: true`; half-written marks stay plain until they close, and an open code
+/// fence shows as a code block straight away. Inside a [`ChatLog`](crate::components::chat::ChatLog)
+/// the finished reply is announced once, like [`StreamingText`](crate::components::chat::StreamingText).
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn Markdown(
+    /// The Markdown text (everything received so far).
+    #[props(into)]
+    text: String,
+    /// More text is still coming: shows a caret and marks the reply busy.
+    #[props(default)]
+    streaming: bool,
+    /// The heading level a `#` heading gets (default 3, so a reply's headings sit under the
+    /// page's own). `##` is one deeper, and so on, up to 6.
+    #[props(default = 3)]
+    heading_level: u8,
+    /// Announce the finished text inside a `ChatLog` (default).
+    #[props(default = true)]
+    announce: bool,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element
+
+/// One block of a reply.
+pub enum Block {
+    /// `#` to `######`; `level` is 1 to 6.
+    Heading { level: u8, content: Vec<Inline> },
+    Paragraph(Vec<Inline>),
+    /// A fenced code block. `language` is the word after the fence (may be empty);
+    /// `closed` is false while the closing fence hasn't arrived.
+    Code {
+        language: String,
+        code: String,
+        closed: bool,
+    },
+    /// A bulleted (`start` is `None`) or numbered list.
+    List {
+        start: Option<u64>,
+        items: Vec<Vec<Block>>,
+    },
+    Quote(Vec<Block>),
+    /// A pipe table: header cells, column alignments and body rows.
+    Table {
+        header: Vec<Vec<Inline>>,
+        align: Vec<Align>,
+        rows: Vec<Vec<Vec<Inline>>>,
+    },
+    /// `---`, `***` or `___` on a line of its own.
+    Rule,
+}
+
+/// A table column's alignment, from its separator cell (`:--`, `:-:`, `--:`).
+pub enum Align {
+    #[default]
+    None,
+    Start,
+    Center,
+    End,
+}
+
+/// A run of text inside a block.
+pub enum Inline {
+    Text(String),
+    Code(String),
+    Strong(Vec<Inline>),
+    Emphasis(Vec<Inline>),
+    Strike(Vec<Inline>),
+    /// A link whose target passed [`safe_href`]. A link with an unsafe target is kept as its
+    /// text only.
+    Link {
+        href: String,
+        content: Vec<Inline>,
+    },
+    /// A hard line break (two spaces or a backslash at the end of a line).
+    Break,
+}
+
+/// Parses a whole reply.
+pub fn parse(text: &str) -> Vec<Block>
+
+/// The link targets a reply may use: web pages, mail, and links within the app (`/path`,
+/// `#anchor`, `?query`, `./relative`). Everything else (`javascript:`, `data:`, `file:`,
+/// `vbscript:`, ...) is refused.
+pub fn safe_href(href: &str) -> bool
+
+/// Parses inline text: code spans, `**strong**`, `*emphasis*` / `_emphasis_`, `~~strike~~`,
+/// `[links](https://...)`, `<https://autolinks>`, backslash escapes and hard breaks.
+pub fn parse_inline(text: &str) -> Vec<Inline>
+
+/// The plain text of some inlines (for accessible names and the copy of a heading).
+pub fn plain_text(inlines: &[Inline]) -> String
+```
+
+## Example
+
+```rust
+use crate::components::button::{Button, ButtonSize, ButtonVariant};
+use crate::components::markdown::*;
+use dioxus::prelude::*;
+use dioxus_sdk_time::sleep;
+use std::time::Duration;
+
+const REPLY: &str = r#"### Fixing the date parser
+
+The test fails because `parse` accepts **month 13**. Two changes:
+
+1. Reject months outside `1..=12`.
+2. Add a test for the edge cases.
+
+```rust
+let month = parts.next()?.parse().ok().filter(|m| (1..=12).contains(m))?;
+```
+
+| Input | Before | After |
+|:--|:-:|:-:|
+| `2026-12-24` | ok | ok |
+| `2026-13-01` | ok | *rejected* |
+
+> Raw HTML like <b>this</b> and links like [this](javascript:alert(1)) stay harmless text.
+
+See the [Rust docs](https://doc.rust-lang.org/std/primitive.str.html#method.parse) for `str::parse`."#;
+
+/// A reply that streams in a few characters at a time, re-parsed after every piece. Nothing
+/// leaves the page.
+#[component]
+pub fn Demo() -> Element {
+    let mut text = use_signal(|| REPLY.to_string());
+    let mut streaming = use_signal(|| false);
+    let replay = move |_| {
+        if streaming() {
+            return;
+        }
+        text.set(String::new());
+        streaming.set(true);
+        spawn(async move {
+            let chars: Vec<char> = REPLY.chars().collect();
+            for chunk in chars.chunks(6) {
+                sleep(Duration::from_millis(16)).await;
+                text.write().extend(chunk);
+            }
+            streaming.set(false);
+        });
+    };
+    rsx! {
+        div { display: "flex", flex_direction: "column", gap: "1rem", max_width: "40rem",
+            Markdown { text: text(), streaming: streaming() }
+            div {
+                Button {
+                    size: ButtonSize::Sm,
+                    variant: ButtonVariant::Outline,
+                    disabled: streaming(),
+                    onclick: replay,
+                    "Replay as a stream"
+                }
+            }
+        }
+    }
+}
+```
+
+---
+
 # Marquee
 
 - Copy into your app: `atoll add marquee` or `dx components add marquee --git https://github.com/Amit-1of1/Rust-UI-` (also copies `ui_strings`).
@@ -9562,6 +10170,22 @@ Pagination {
 - `PaginationLink` uses `is_active` to indicate the current page.
 - `PaginationPrevious` and `PaginationNext` show labels on larger (non-mobile) screens; labels are hidden on smaller screens to keep the control compact.
 
+## Keyboard and accessibility
+
+Pattern: Navigation landmark with page buttons. Roles: `navigation`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| Enter | On Next | Goes to the next page; focus stays on Next. | yes |
+| Space | On Previous | Goes to the previous page. | yes |
+| Enter | On a page number | Goes to that page; on the last page Next is marked unavailable. | yes |
+
+Known gaps:
+
+- No arrow-key movement between page buttons (each is a Tab stop, as on most sites).
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
+
 ## API
 
 ```rust
@@ -10023,7 +10647,6 @@ Sizes are percentages of the group and should add up to 100; `min_size` and `max
 ## Accessibility
 
 - Role and name: each `ResizableHandle` is a focusable `role="separator"` (the WAI-ARIA window splitter pattern) with `aria-valuenow` (the size of the panel before it, in percent), `aria-valuemin`, `aria-valuemax`, `aria-orientation` and the `aria_label` you give it ("Resize" by default). Give the panel before it an `id` and the handle points at it with `aria-controls`.
-- Keyboard: Tab reaches each divider. Left and Right arrows (Up and Down in a vertical group) move it by 5%, with Shift by 10%; Home and End move it to the panel's minimum and maximum.
 - Pointer: drag the divider (a 9 px hit area around the 1 px line). The drag ends when the pointer leaves the group.
 - Right to left: not mirrored yet. In a `dir="rtl"` row the first panel is on the right, and the arrow keys and dragging still change its size as in a left-to-right row, so they feel reversed. Use a vertical group, or `dir="ltr"` on the group, until this is fixed.
 - Reduced motion: only the divider's colour changes; that transition is off under `prefers-reduced-motion`.
@@ -10035,6 +10658,26 @@ Original to this repo. The API follows shadcn/ui's `Resizable` (built on react-r
 ## Stability
 
 Experimental. New on 2026-10-31.
+
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Window Splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/) pattern. Roles: `separator`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| ArrowRight | On a divider between side-by-side panels | Moves the divider right by 5% of the group, within both panels' limits. | yes |
+| ArrowLeft | On a divider between side-by-side panels | Moves the divider left by 5%. | yes |
+| Shift + ArrowRight | On a divider between side-by-side panels | Moves the divider by 10% (Shift+ArrowLeft the other way). | yes |
+| ArrowDown | On a divider between stacked panels | Moves the divider down by 5%. | yes |
+| ArrowUp | On a divider between stacked panels | Moves the divider up by 5%. | yes |
+| Home | On a divider | Moves the divider to the first panel's minimum. | yes |
+| End | On a divider | Moves the divider to the first panel's maximum, or the second panel's minimum if that comes first. | yes |
+
+Known gaps:
+
+- Enter does not collapse or restore the panel before the divider.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -10184,6 +10827,21 @@ ScrollArea {
     {children}
 }
 ```
+
+## Keyboard and accessibility
+
+Pattern: Scrollable region. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| ArrowDown | In the scroll area | Scrolls the content down (browser scrolling); focus stays on the area. | yes |
+
+Known gaps:
+
+- The scrollable box is focusable but has no role or accessible name (it should be a named region).
+- Scrolling by keyboard is the browser's own and is not asserted by a row.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -10827,13 +11485,35 @@ SidebarProvider {
 ## Behaviors
 - Layout: `variant` adjusts chrome (`Floating/Inset` adds padding/radius); `side` selects the start (`Left`) or end (`Right`) edge, which swap on right-to-left pages (docs/RTL.md).
 - Collapse: `Offcanvas` hides the rail; `Icon` keeps a thin icon strip and hides labels/actions/badges; `None` is static.
-- Keyboard: ⌘/Ctrl+B toggles via provider. Focus rings are defined in `sidebar/style.css`; keep or replace with `:focus-visible` styles.
+- Focus rings are defined in `sidebar/style.css`; keep or replace with `:focus-visible` styles.
 - Phones: below 768 px the sidebar is a sheet. Clicking a `SidebarMenuButton` closes it (`"data-keep-open": "true"` keeps it open; buttons with `aria-expanded` or `aria-haspopup`, such as a collapsible group's trigger, never close it). With the `router` feature the provider also closes it after every in-app navigation, which covers router links passed through `as`; without the router, call `use_sidebar().set_open_mobile(false)` from your own links.
 - Tooltips: `tooltip: Option<Element>` on `SidebarMenuButton`; `None` skips wrapping in Tooltip.
 - Landmarks: `Sidebar` is a navigation landmark named "Sidebar" (`UiStrings::sidebar`; pass `aria_label` to rename it, or `role` to change it). `SidebarInset` renders `<main>`, so it is the page's `main` landmark: don't add another `main` inside it.
 
 ## Custom Rendering with `as`
 Supported components: `SidebarTrigger`, `SidebarGroupLabel`, `SidebarGroupAction`, `SidebarMenuButton`, `SidebarMenuAction`, `SidebarMenuSubButton`. Use `as: |attrs| rsx! { ... }` and spread `..attrs` to retain merged attributes, state data, and handlers.
+
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Disclosure (sidebar toggle)](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) pattern. Roles: `navigation`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| Enter | On the sidebar trigger | Collapses or expands the sidebar. | yes |
+| Space | On the sidebar trigger | Collapses or expands the sidebar, like Enter. | yes |
+| Control + b | Anywhere in the app (Cmd+B on macOS) | Collapses or expands the sidebar. | yes |
+
+States:
+
+- `expanded`: The sidebar is open.
+- `collapsed`: The sidebar is collapsed.
+
+Known gaps:
+
+- The trigger has no aria-expanded or aria-controls, so the toggle state is not exposed to assistive tech.
+- On small screens (sheet) Escape-to-close is the sheet's and is not covered here.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -12183,6 +12863,161 @@ pub fn Demo() -> Element {
 
 ---
 
+# Sources
+
+- Copy into your app: `atoll add sources` or `dx components add sources --git https://github.com/Amit-1of1/Rust-UI-` (also copies `hooks`, `ui_strings`).
+- Import: `use crate::components::sources::*;` after copying, or `use ui::prelude::*;` with the `atoll-ui` crate.
+
+The pages an answer used, as a numbered list, and the citations that point to them.
+`Sources` is the list, `Source` one entry (number, title, address, site and an optional
+quote), and `Citation` the small superscript number in the answer's text. Give the list an
+`id` and each citation the same id as `sources`: the citation then jumps to its entry, and
+the entry is outlined while it is the page's target.
+
+```rust
+p { "Dioxus 0.7 is stable" Citation { number: 1, sources: "answer-1", title: "Dioxus releases" } "." }
+Sources { id: "answer-1",
+    Source { number: 1, title: "Releases", href: "https://github.com/DioxusLabs/dioxus/releases", site: "github.com" }
+}
+```
+
+## Component Structure
+
+```rust
+Sources {            // section named by its heading
+    Source { .. }    // li: number, title link, site, children
+}
+Citation { .. }      // sup > a href="#<sources>-<number>"
+```
+
+## Accessibility
+
+- Role and name: `Sources` is a `section` named by its visible heading ("Sources", string
+  `sources`) holding an ordered list; each entry's `value` is its number.
+- A citation's name is "Source 2" (string `source_number`), plus the title when given, so a
+  screen reader doesn't read a bare "2".
+- Only `http` and `https` addresses become links; anything else is shown as text. Links get
+  `rel="noopener noreferrer nofollow"`.
+- Keyboard: citations and titles are ordinary links.
+- Reduced motion: no motion.
+
+## Source
+
+Original to this repo. The idea follows the Sources and Inline Citation patterns in
+shadcn/ui's AI Elements (MIT, October 2026); no code was copied.
+
+## Stability
+
+Experimental: new on 2026-12-24 (docs/STABILITY.md).
+
+## API
+
+```rust
+/// The pages an answer used, as a numbered list. Pair it with [`Citation`]s in the answer's
+/// text: give the list an `id`, and each citation the same id as `sources` and the source's
+/// number, so the citation jumps to its entry.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn Sources(
+    /// The list's name, shown as its heading (default: "Sources" from the kit's strings).
+    #[props(into)]
+    label: Option<String>,
+    /// The id that [`Citation::sources`] points at. Made up when left out.
+    #[props(into)]
+    id: Option<String>,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+    /// [`Source`] entries, in number order.
+    children: Element,
+) -> Element
+
+/// One entry of [`Sources`]: its number, title (a link when `href` is given), site and an
+/// optional quote or note as children.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn Source(
+    /// The number citations use for it (1, 2, ...).
+    number: u32,
+    #[props(into)]
+    title: String,
+    /// The page's address. Only `http(s)` addresses become links; anything else is shown as text.
+    #[props(into)]
+    href: Option<String>,
+    /// The site's name or domain ("docs.rs").
+    #[props(into)]
+    site: Option<String>,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+    /// A quote or note from the page.
+    children: Element,
+) -> Element
+
+/// A numbered citation in an answer's text: a small superscript link to its entry in a
+/// [`Sources`] list (or straight to a page with `href`). Its accessible name is "Source 2"
+/// (from the kit's strings), plus the title when given.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn Citation(
+    number: u32,
+    /// The [`Sources`] list's `id`; the citation links to `#<sources>-<number>`.
+    #[props(into)]
+    sources: Option<String>,
+    /// Link straight to this address instead (http or https only).
+    #[props(into)]
+    href: Option<String>,
+    /// The source's title, added to the accessible name and shown as a tooltip.
+    #[props(into)]
+    title: Option<String>,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element
+```
+
+## Example
+
+```rust
+use crate::components::sources::*;
+use dioxus::prelude::*;
+
+#[component]
+pub fn Demo() -> Element {
+    rsx! {
+        div { display: "flex", flex_direction: "column", gap: "1rem", max_width: "40rem",
+            p { margin: "0",
+                "Dioxus 0.7 is the current stable release"
+                Citation { number: 1, sources: "demo-sources", title: "Dioxus releases" }
+                ", and the W3C design tokens format reached its first stable version in 2025"
+                Citation { number: 2, sources: "demo-sources", title: "Design Tokens Community Group" }
+                "."
+            }
+            Sources { id: "demo-sources",
+                Source {
+                    number: 1,
+                    title: "Releases · DioxusLabs/dioxus",
+                    href: "https://github.com/DioxusLabs/dioxus/releases",
+                    site: "github.com",
+                }
+                Source {
+                    number: 2,
+                    title: "Design Tokens Community Group",
+                    href: "https://www.designtokens.org/",
+                    site: "designtokens.org",
+                    "First stable version 2025.10 now available."
+                }
+            }
+        }
+    }
+}
+```
+
+---
+
 # Spinner
 
 - Copy into your app: `atoll add spinner` or `dx components add spinner --git https://github.com/Amit-1of1/Rust-UI-` (also copies `ui_strings`).
@@ -12339,12 +13174,28 @@ rsx! {
 ## Accessibility
 
 - Role and name: An ordered list; the current step has `aria-current="step"`; completed steps add hidden "(completed)" text.
-- Keyboard: each step is a button (Tab/Enter/Space); `disabled` steps are skipped
+- `disabled` steps are skipped by Tab.
 - Reduced motion: none
 
 ## Source
 
 Structure and API adapted from Rust/UI (`stepper.rs`, rust-ui/ui commit 43ddc65, MIT); styling rewritten in plain CSS with this kit's tokens. Behaviour and accessibility were reworked here.
+
+## Keyboard and accessibility
+
+Pattern: Ordered list of step buttons. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| Enter | On a step | Goes to that step. | yes |
+| Space | On a step | Goes to that step, like Enter. | yes |
+| Enter | On the demo's Next button | Moves to the next step. | yes |
+
+Known gaps:
+
+- No arrow-key movement between steps (each is a Tab stop).
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -12909,6 +13760,29 @@ TagGroup {
     }
 }
 ```
+
+## Keyboard and accessibility
+
+Follows the WAI-ARIA [Grid (tag list)](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) pattern. Roles: `grid`, `row`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| ArrowRight | On a tag | Moves focus to the next tag. | yes |
+| ArrowDown | On a tag | Moves focus to the next tag, like ArrowRight. | yes |
+| ArrowLeft | On a tag | Moves focus to the previous tag. | yes |
+| ArrowUp | On a tag | Moves focus to the previous tag, like ArrowLeft. | yes |
+| Home | On a tag | Moves focus to the first tag. | yes |
+| End | On a tag | Moves focus to the last tag. | yes |
+| Enter | On a tag | Selects the tag. A selected tag stays selected when the group must keep one. | yes |
+| Space | On a tag | Selects the tag, like Enter. | yes |
+| Delete | On a removable tag | Removes it (or every selected tag, when it is selected). | yes |
+| Backspace | On a removable tag | Removes it, like Delete. | yes |
+
+Known gaps:
+
+- No typeahead.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -13735,6 +14609,22 @@ Each kind of toast (success, error, warning, info) shows its own icon next to th
 let toasts = consume_toast();
 toasts.notify_action(ToastType::Success, "Message archived", "Undo", move |_| restore());
 ```
+
+## Keyboard and accessibility
+
+Pattern: Notifications region (toasts). Roles: `region`, `group`. Works on native (Blitz): yes.
+
+| Key | When | What it does | Native |
+|---|---|---|---|
+| Enter | On a button that shows a toast | Shows the toast in the notifications region; focus stays on the button. | yes |
+| Enter | On a toast's close button | Dismisses that toast. | yes |
+
+Known gaps:
+
+- Escape does not dismiss the focused toast.
+- The close button's accessible name is the lowercase "close" and does not say which toast.
+
+Every row is run as a keyboard test on the web, and on native where it says yes. Generated from the component's `contract.toml`.
 
 ## API
 
@@ -14635,6 +15525,16 @@ pub struct UiStrings {
     pub results_failed: String,
     /// The option that repeats a failed request.
     pub try_again: String,
+    // Code block
+    /// The code block's copy button.
+    pub copy_code: String,
+    /// Said and shown once the copy worked.
+    pub copied: String,
+    // Sources
+    /// The name of a list of sources.
+    pub sources: String,
+    /// A citation's name. `{number}` is the source's number.
+    pub source_number: String,
 }
 
 /// Provides `strings` to every kit component below it. Pass a signal to switch language

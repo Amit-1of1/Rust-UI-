@@ -150,6 +150,10 @@ impl UiStrings {
             result_count: s("{count} résultats"),
             results_failed: s("Impossible de charger les résultats."),
             try_again: s("Réessayer"),
+            copy_code: s("Copier le code"),
+            copied: s("Copié"),
+            sources: s("Sources"),
+            source_number: s("Source {number}"),
         }
     }
 
@@ -257,6 +261,10 @@ impl UiStrings {
             result_count: s("{count} Ergebnisse"),
             results_failed: s("Ergebnisse konnten nicht geladen werden."),
             try_again: s("Erneut versuchen"),
+            copy_code: s("Code kopieren"),
+            copied: s("Kopiert"),
+            sources: s("Quellen"),
+            source_number: s("Quelle {number}"),
         }
     }
 
@@ -364,6 +372,10 @@ impl UiStrings {
             result_count: s("{count} resultados"),
             results_failed: s("No se pudieron cargar los resultados."),
             try_again: s("Reintentar"),
+            copy_code: s("Copiar código"),
+            copied: s("Copiado"),
+            sources: s("Fuentes"),
+            source_number: s("Fuente {number}"),
         }
     }
 
@@ -471,6 +483,10 @@ impl UiStrings {
             result_count: s("{count} resultados"),
             results_failed: s("Não foi possível carregar os resultados."),
             try_again: s("Tentar novamente"),
+            copy_code: s("Copiar código"),
+            copied: s("Copiado"),
+            sources: s("Fontes"),
+            source_number: s("Fonte {number}"),
         }
     }
 
@@ -578,6 +594,10 @@ impl UiStrings {
             result_count: s("{count} نتيجة"),
             results_failed: s("تعذّر تحميل النتائج."),
             try_again: s("إعادة المحاولة"),
+            copy_code: s("نسخ الرمز"),
+            copied: s("تم النسخ"),
+            sources: s("المصادر"),
+            source_number: s("المصدر {number}"),
         }
     }
 
@@ -685,6 +705,10 @@ impl UiStrings {
             result_count: s("{count} תוצאות"),
             results_failed: s("לא ניתן לטעון את התוצאות."),
             try_again: s("ניסיון חוזר"),
+            copy_code: s("העתקת הקוד"),
+            copied: s("הועתק"),
+            sources: s("מקורות"),
+            source_number: s("מקור {number}"),
         }
     }
 
@@ -792,6 +816,10 @@ impl UiStrings {
             result_count: s("{count} 件の結果"),
             results_failed: s("結果を読み込めませんでした。"),
             try_again: s("再試行"),
+            copy_code: s("コードをコピー"),
+            copied: s("コピーしました"),
+            sources: s("出典"),
+            source_number: s("出典 {number}"),
         }
     }
 
@@ -899,6 +927,10 @@ impl UiStrings {
             result_count: s("{count} 个结果"),
             results_failed: s("无法加载结果。"),
             try_again: s("重试"),
+            copy_code: s("复制代码"),
+            copied: s("已复制"),
+            sources: s("来源"),
+            source_number: s("来源 {number}"),
         }
     }
 

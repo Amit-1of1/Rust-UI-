@@ -1,0 +1,33 @@
+{
+  "cargoDependencies": [
+    {
+      "features": [],
+      "git": "https://github.com/Amit-1of1/dioxus-components",
+      "name": "atoll-primitives",
+      "rev": "f0e2d17318cbde2152a2ecf1906e0ff48f1974e8"
+    }
+  ],
+  "componentDependencies": [
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "chat"
+    },
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "code_block"
+    },
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "ui_strings"
+    }
+  ],
+  "description": "A reply written in Markdown, the way language models write, shown as formatted text: headings, paragraphs, bulleted and numbered lists, quotes, tables, rules, links, inline code, bold, italic and strike-through. Fenced code becomes a [`CodeBlock`](code_block) (a `diff` fence becomes a diff). Use it for an assistant's message inside a [`ChatMessage`](chat), or for any text from outside the app.",
+  "exclude": [
+    "docs.md",
+    "component.json"
+  ],
+  "globalAssets": [
+    "../../../assets/theme.css"
+  ],
+  "name": "markdown"
+}

@@ -227,6 +227,9 @@ fn MoreSections() -> Element {
         Section { title: "Chat", blurb: "A conversation that follows new messages until you scroll up; replies stream in and are announced once, whole.", ui::demos::chat::Demo {} }
         Section { title: "Chat composer", blurb: "Grows with the text; Enter sends, Shift+Enter adds a line, and IME input never sends early.", ui::demos::chat_composer::Demo {} }
         Section { title: "Tool calls and steps", blurb: "An agent's plan and tool calls, with status in words; failures and approvals are announced.", ui::demos::tool_call::Demo {} }
+        Section { title: "Markdown", blurb: "A model's reply as formatted text: safe for untrusted text and made for streaming (press Replay).", ui::demos::markdown::Demo {} }
+        Section { title: "Code block", blurb: "Code, terminal output and diffs, with line numbers, highlighted lines and a copy button.", ui::demos::code_block::Demo {} }
+        Section { title: "Sources", blurb: "The pages an answer used, with numbered citations that jump to them.", ui::demos::sources::Demo {} }
         Section {
             title: "Spring motion",
             blurb: "Three presets retargeting mid-flight keep their momentum. Click Go repeatedly.",
