@@ -4,10 +4,14 @@
       "features": [],
       "git": "https://github.com/Amit-1of1/dioxus-components",
       "name": "atoll-primitives",
-      "rev": "cda2513bb8ea0e9d2f72cc85ed966e3b83d4e1ee"
+      "rev": "4deb6720d1a71c369817a9e1f6ec6ae3d9134a4b"
     }
   ],
   "componentDependencies": [
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "hooks"
+    },
     {
       "git": "https://github.com/Amit-1of1/Rust-UI-",
       "name": "icons"

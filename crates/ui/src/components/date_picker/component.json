@@ -4,7 +4,7 @@
       "features": [],
       "git": "https://github.com/Amit-1of1/dioxus-components",
       "name": "atoll-primitives",
-      "rev": "cda2513bb8ea0e9d2f72cc85ed966e3b83d4e1ee"
+      "rev": "4deb6720d1a71c369817a9e1f6ec6ae3d9134a4b"
     },
     {
       "features": [
@@ -40,7 +40,8 @@
   "description": "The DatePicker component is used to display a date input and a Calendar popover, allowing users to enter or select a date value.",
   "exclude": [
     "docs.md",
-    "component.json"
+    "component.json",
+    "contract.toml"
   ],
   "globalAssets": [
     "../../../assets/theme.css"

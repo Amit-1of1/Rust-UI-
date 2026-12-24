@@ -159,6 +159,18 @@ enum Command {
         #[arg(long, default_value = "tokens")]
         out: PathBuf,
     },
+    /// Turn shadcn/ui JSX (a .tsx/.jsx file, or `-` for stdin) into an Atoll `rsx!` starting
+    /// point: components and their variants, Lucide icons and the Tailwind classes it knows are
+    /// carried over; everything else is listed to finish by hand. docs/PORTING.md.
+    Port {
+        file: PathBuf,
+        /// Write the Rust code here instead of printing it (the report still prints).
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// Print code and report as JSON (for editors and agents).
+        #[arg(long)]
+        json: bool,
+    },
     /// Audit what every animation and transition costs the browser (composite, paint or
     /// layout). Layout animations fail unless an `atoll-motion: layout` comment explains them.
     Motion {
@@ -231,6 +243,15 @@ enum Command {
         /// Preset name used in `data-accent="..."` (and `data-preset="..."` with --import).
         #[arg(long, default_value = "brand")]
         name: String,
+    },
+    /// Put a `dx build --release --platform web` build of an Atoll + Inertia app (crate
+    /// `atoll-inertia`) into a Laravel for Rust app: copy it into `public/` and make its
+    /// `index.html` the Inertia root view (`resources/views/app.html`). docs/LARAVEL_RUST.md.
+    Laravel {
+        /// The build's public folder, e.g. `target/dx/frontend/release/web/public`.
+        public: PathBuf,
+        /// The Laravel for Rust app (the folder with its Cargo.toml and resources/).
+        app: PathBuf,
     },
     /// After `dx build --release --platform web`: drop debug names from the wasm, and put the
     /// theme and the component stylesheets the app uses into one file linked from index.html.
@@ -581,6 +602,38 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 return Ok(ExitCode::FAILURE);
             }
         }
+        Command::Port { file, out, json } => {
+            let src = if file.as_os_str() == "-" {
+                let mut s = String::new();
+                std::io::Read::read_to_string(&mut std::io::stdin(), &mut s).map_err(err)?;
+                s
+            } else {
+                std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?
+            };
+            let ported = atoll_cli::port::port(&src);
+            if json {
+                let v = serde_json::json!({
+                    "code": ported.code,
+                    "add": ported.add,
+                    "unmapped_classes": ported.unmapped_classes,
+                    "todo": ported.todo,
+                    "trees": ported.trees,
+                });
+                println!("{v}");
+            } else {
+                match &out {
+                    Some(path) => {
+                        std::fs::write(path, &ported.code).map_err(err)?;
+                        println!("wrote {}", path.display());
+                    }
+                    None => println!("{}", ported.code),
+                }
+                print!("{}", ported.report());
+            }
+            if ported.trees == 0 {
+                return Err(format!("no JSX found in {}", file.display()));
+            }
+        }
         Command::Tokens { theme, accent, out } => {
             use atoll_cli::contrast::{Mode, Theme};
             let read =
@@ -801,6 +854,18 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                     }
                 }
                 (None, None) => return Err("give --brand or --from-image".into()),
+            }
+        }
+        Command::Laravel { public, app } => {
+            let report = atoll_cli::laravel::export(&public, &app)?;
+            println!(
+                "copied {} files into {}",
+                report.files_copied,
+                app.join("public").display()
+            );
+            println!("root view: {}", report.root_view.display());
+            if let Some(backup) = report.backup {
+                println!("the previous root view is kept as {}", backup.display());
             }
         }
         Command::Postbuild { public, scoped } => {
