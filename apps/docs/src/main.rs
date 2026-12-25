@@ -391,11 +391,14 @@ fn hash_changes() -> futures_channel::mpsc::UnboundedReceiver<String> {
             .unwrap_or_default();
         let _ = sender.unbounded_send(hash.trim_start_matches('#').to_string());
     };
-    send();
     // Lives as long as the page, like the listener it is.
     let listener = Closure::<dyn FnMut()>::new(send);
     let _ =
         window.add_event_listener_with_callback("hashchange", listener.as_ref().unchecked_ref());
+    // The first value comes from a timer, after the first render settles, as the `eval` it
+    // replaces did. Sent at once, the page rendered in the very first pass, and on a cached
+    // reload the dialog's focus-trap script tag was never added (docs contract rows failed).
+    let _ = window.set_timeout_with_callback(listener.as_ref().unchecked_ref());
     listener.forget();
     receiver
 }

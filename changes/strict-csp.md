@@ -4,6 +4,6 @@
 
 ### Changed
 
-- **primitives:** every page script (focus traps, Escape and outside-click listeners, exit animations, pointer tracking, virtual list, avatar, checkbox, context menu, drag-and-drop list) runs from one ES module on the web instead of through `document::eval`. Desktop webviews run the same scripts through `eval` as before. Pinned `atoll-primitives` `c06e62c`.
+- **primitives:** every page script (focus traps, Escape and outside-click listeners, exit animations, pointer tracking, virtual list, avatar, checkbox, context menu, drag-and-drop list) runs from one ES module on the web instead of through `document::eval`. Desktop webviews run the same scripts through `eval` as before. Pinned `atoll-primitives` `59dcb6f`.
 - **ui:** on the web, `ThemeStyles` makes `document::eval` safe under a strict policy: where the page forbids it, a call returns `EvalError::Unsupported` instead of aborting the app, and `document::Title` sets the title without `eval`.
 - **docs app:** follows the URL hash and moves focus to the page heading without `eval`.

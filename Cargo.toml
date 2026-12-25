@@ -15,14 +15,14 @@ dioxus = "0.7.10"
 # Upstream DioxusLabs/components primitives are unreleased (crates.io holds an empty 0.0.0
 # placeholder), so we use our fork, published under its own name: `atoll-primitives`, library
 # still `dioxus_primitives`. Amit-1of1/dioxus-components, branch rust-ui/primitives-9a75825:
-# upstream 9a75825 plus the fixes in docs/FORKS.md and the rename. The newest commit (c06e62c:
+# upstream 9a75825 plus the fixes in docs/FORKS.md and the rename. The newest commit (59dcb6f:
 # page scripts run from a module on the web, never through eval, so a strict CSP works; on top
 # of c73bb60 focus trap takes its Tab listener off on close, on top of 4deb672 tag removal focus, on top of the nested submenus, on top of cf9e790 toasts pausing while
 # hovered or focused, on top of cda2513)
 # is on branch claude/project-thread-lvphdf until rust-ui/primitives-9a75825 is fast-forwarded
 # to it. Cargo builds from `git`; `version` is what a packaged kit depends on. Once
 # `atoll-primitives` is on crates.io, delete `git` and `rev` (docs/PUBLISHING.md).
-dioxus-primitives = { package = "atoll-primitives", version = "0.1.0", git = "https://github.com/Amit-1of1/dioxus-components", rev = "c06e62c0a794fc2e7cb0770d6c45cca426ba449c" }
+dioxus-primitives = { package = "atoll-primitives", version = "0.1.0", git = "https://github.com/Amit-1of1/dioxus-components", rev = "59dcb6fbc1ee65d85f04fa28d6cd4a477dc241b6" }
 # `version` lets these be packaged for crates.io; see docs/PUBLISHING.md.
 ui = { path = "crates/ui", package = "atoll-ui", version = "0.1.0" }
 motion = { path = "crates/motion", package = "atoll-motion", version = "0.1.0" }
