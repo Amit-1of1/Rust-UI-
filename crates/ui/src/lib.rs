@@ -32,6 +32,8 @@ mod dom;
 pub mod fonts;
 #[cfg(kani)]
 mod kani_proofs;
+#[cfg(all(target_arch = "wasm32", feature = "web"))]
+mod strict_csp;
 
 /// Shared hooks (`use_hotkey`, `Selection`, `use_media_query`, ...): `ui::hooks::*`.
 pub use components::hooks;

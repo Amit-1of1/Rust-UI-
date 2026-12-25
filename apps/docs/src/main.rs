@@ -11,6 +11,7 @@ mod pricing;
 mod theme_builder;
 
 use dioxus::prelude::*;
+use futures_util::StreamExt;
 use generated::{demo, Entry, ENTRIES};
 use ui::prelude::*;
 
@@ -181,29 +182,11 @@ fn App() -> Element {
     // Keep `page` in step with the URL hash, so links, back and forward all work.
     use_effect(move || {
         spawn(async move {
-            let mut hash = document::eval(
-                "const send = () => dioxus.send(location.hash.slice(1));
-                 window.addEventListener('hashchange', send);
-                 send();",
-            );
-            while let Ok(value) = hash.recv::<String>().await {
+            let mut hash = hash_changes();
+            while let Some(value) = hash.next().await {
                 page.set(value);
                 // Land on the new page's heading so screen readers announce it.
-                let _ = document::eval(
-                    "window.scrollTo(0, 0);
-                     // A page from the lazy part can take a moment to arrive: wait for its
-                     // heading, but give up if the reader has moved focus in the meantime
-                     // (typing in the filter, say).
-                     const from = document.activeElement;
-                     let tries = 0;
-                     const land = () => {
-                       if (document.activeElement !== from) return;
-                       const h = document.getElementById('page-title');
-                       if (h) h.focus({ preventScroll: true });
-                       else if (++tries < 100) setTimeout(land, 30);
-                     };
-                     setTimeout(land, 60);",
-                );
+                land_on_heading();
             }
         });
     });
@@ -391,6 +374,106 @@ fn LookSelect() -> Element {
             }
         }
     }
+}
+
+// The URL hash and the page heading, without `document::eval`, so the docs run under a strict
+// Content-Security-Policy (docs/SECURITY_POLICY.md). Desktop builds still use `eval`.
+
+/// The URL hash (without `#`) now and after every change.
+#[cfg(target_arch = "wasm32")]
+fn hash_changes() -> futures_channel::mpsc::UnboundedReceiver<String> {
+    use wasm_bindgen::prelude::*;
+    let (sender, receiver) = futures_channel::mpsc::unbounded();
+    let window = web_sys::window().expect("the docs run in a browser");
+    let send = move || {
+        let hash = web_sys::window()
+            .and_then(|w| w.location().hash().ok())
+            .unwrap_or_default();
+        let _ = sender.unbounded_send(hash.trim_start_matches('#').to_string());
+    };
+    send();
+    // Lives as long as the page, like the listener it is.
+    let listener = Closure::<dyn FnMut()>::new(send);
+    let _ =
+        window.add_event_listener_with_callback("hashchange", listener.as_ref().unchecked_ref());
+    listener.forget();
+    receiver
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn hash_changes() -> futures_channel::mpsc::UnboundedReceiver<String> {
+    let (sender, receiver) = futures_channel::mpsc::unbounded();
+    spawn(async move {
+        let mut hash = document::eval(
+            "const send = () => dioxus.send(location.hash.slice(1));
+             window.addEventListener('hashchange', send);
+             send();",
+        );
+        while let Ok(value) = hash.recv::<String>().await {
+            if sender.unbounded_send(value).is_err() {
+                break;
+            }
+        }
+    });
+    receiver
+}
+
+/// Scroll to the top and move focus to the page's heading. A page from the lazy part can take
+/// a moment to arrive: wait for its heading, but give up if the reader has moved focus in the
+/// meantime (typing in the filter, say).
+#[cfg(target_arch = "wasm32")]
+fn land_on_heading() {
+    use wasm_bindgen::JsCast;
+    fn sleep(ms: i32) -> wasm_bindgen_futures::JsFuture {
+        let promise = js_sys::Promise::new(&mut |resolve, _| {
+            if let Some(window) = web_sys::window() {
+                let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, ms);
+            }
+        });
+        wasm_bindgen_futures::JsFuture::from(promise)
+    }
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    window.scroll_to_with_x_and_y(0.0, 0.0);
+    let Some(document) = window.document() else {
+        return;
+    };
+    let from = document.active_element();
+    spawn(async move {
+        let _ = sleep(60).await;
+        for _ in 0..100 {
+            if document.active_element() != from {
+                return;
+            }
+            if let Some(heading) = document
+                .get_element_by_id("page-title")
+                .and_then(|h| h.dyn_into::<web_sys::HtmlElement>().ok())
+            {
+                let options = web_sys::FocusOptions::new();
+                options.set_prevent_scroll(true);
+                let _ = heading.focus_with_options(&options);
+                return;
+            }
+            let _ = sleep(30).await;
+        }
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn land_on_heading() {
+    let _ = document::eval(
+        "window.scrollTo(0, 0);
+         const from = document.activeElement;
+         let tries = 0;
+         const land = () => {
+           if (document.activeElement !== from) return;
+           const h = document.getElementById('page-title');
+           if (h) h.focus({ preventScroll: true });
+           else if (++tries < 100) setTimeout(land, 30);
+         };
+         setTimeout(land, 60);",
+    );
 }
 
 #[cfg(test)]

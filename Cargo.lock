@@ -619,7 +619,7 @@ dependencies = [
 [[package]]
 name = "atoll-attributes"
 version = "0.1.0"
-source = "git+https://github.com/Amit-1of1/dioxus-components?rev=c73bb60429575b0f9bbc041b04c328700136fd41#c73bb60429575b0f9bbc041b04c328700136fd41"
+source = "git+https://github.com/Amit-1of1/dioxus-components?rev=893b42fe5c535848ce47b580e7d02924ef93e35a#893b42fe5c535848ce47b580e7d02924ef93e35a"
 dependencies = [
  "dioxus-rsx",
  "proc-macro2",
@@ -681,17 +681,22 @@ dependencies = [
 [[package]]
 name = "atoll-primitives"
 version = "0.1.0"
-source = "git+https://github.com/Amit-1of1/dioxus-components?rev=c73bb60429575b0f9bbc041b04c328700136fd41#c73bb60429575b0f9bbc041b04c328700136fd41"
+source = "git+https://github.com/Amit-1of1/dioxus-components?rev=893b42fe5c535848ce47b580e7d02924ef93e35a#893b42fe5c535848ce47b580e7d02924ef93e35a"
 dependencies = [
  "atoll-attributes",
  "dioxus",
  "dioxus-sdk-time",
+ "futures-channel",
+ "futures-util",
+ "js-sys",
  "lazy-js-bundle",
  "num-integer",
  "palette",
  "serde",
+ "serde_json",
  "time",
  "tracing",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -729,6 +734,7 @@ dependencies = [
  "palette",
  "proptest",
  "serde",
+ "serde_json",
  "strum",
  "time",
  "toml",
@@ -2754,8 +2760,13 @@ version = "0.1.0"
 dependencies = [
  "atoll-ui",
  "dioxus",
+ "futures-channel",
+ "futures-util",
+ "js-sys",
  "palette",
  "pulldown-cmark",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 

@@ -1,53 +1,64 @@
 # Content-Security-Policy
 
 Many companies serve their apps with a Content-Security-Policy (CSP) header. The strict ones
-leave out `'unsafe-eval'`, which forbids turning a string into code. This page says what an
-Atoll web app needs today and what is being done about it.
+leave out `'unsafe-eval'`, which forbids turning a string into code. Atoll web apps work under
+such a policy.
 
-## What works today
+## The policy
 
-Atoll web apps need this much in `script-src`:
-
-```
-script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'
-```
-
-`'wasm-unsafe-eval'` lets the browser compile the app's WebAssembly. `'unsafe-eval'` is still
-needed because some components run small scripts through Dioxus's `document::eval`, which builds
-a `Function` from a string.
-
-## What breaks without `'unsafe-eval'`
-
-Measured on 2026-12-25 with the gallery (release build, Chromium): the app stops while it loads.
-Two things combine:
-
-1. **Dioxus aborts on a blocked script.** `document::eval` on the web calls
-   `Function::new_with_args`, and when the CSP blocks it the error aborts the whole wasm module
-   instead of coming back as an `EvalError`. `document::Title` uses `eval` too. A fix is on the
-   `claude/project-thread-tljef9` branch of the Amit-1of1/dioxus fork (commit `c864648`); it is
-   not used yet, because a `[patch]` of `dioxus-web` only reaches apps inside this repository and
-   pulls in a second copy of every Dioxus crate. It is drafted for upstream instead.
-2. **Components that still use `eval`.** The kit's own components now call the browser directly
-   on the web (sidebar, carousel, form focus, one-time code fields, theme customizer; see
-   `crates/ui/src/dom.rs`) and use `eval` only in desktop webviews. The primitives fork still has
-   14 `eval` calls: the focus trap of dialogs, alert dialogs and popovers, outside-click and
-   Escape listeners, exit animations, pointer tracking, the virtual list, avatar, checkbox,
-   context menu and drag-and-drop list.
-
-## The plan
-
-- Replace the primitives' `eval` calls with `web-sys` calls on the web, keeping `eval` for
-  desktop webviews.
-- Add a CI check that loads every app under `script-src 'self' 'wasm-unsafe-eval'` and fails on
-  any CSP violation or page error.
-- Send the Dioxus fix upstream, so a blocked script can never take an app down.
-
-Until then, keep `'unsafe-eval'` in the policy. The rest of a strict policy works as usual:
-no inline `<script>` is needed, and the kit loads nothing from other hosts. `style-src` needs
-`'unsafe-inline'`, because components set `style` attributes (sizes, positions, CSS variables).
-The policy used for the measurement above was:
+This is the policy the browser checks use (`tests/e2e/csp.mjs`), and it is a good start for
+your own:
 
 ```
 default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';
-img-src 'self' data:; font-src 'self' data:
+img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none';
+base-uri 'self'
 ```
+
+- `script-src 'self' 'wasm-unsafe-eval'`: the app's JavaScript comes from your own server, and
+  `'wasm-unsafe-eval'` lets the browser compile its WebAssembly. No `'unsafe-eval'` and no
+  inline `<script>` is needed: `dx` loads the app with `<script type="module" src=...>`.
+- `style-src 'unsafe-inline'`: components set `style` attributes (sizes, positions, CSS
+  variables), which a policy without it blocks.
+- `img-src` and `font-src` `data:`: some icons and the presets' fonts are inlined as `data:`
+  URLs.
+- Add your API's origin to `connect-src` and any image host to `img-src`. The kit itself loads
+  nothing from other hosts.
+
+## How it works
+
+Dioxus's `document::eval` turns a string into a `Function`. A strict policy forbids that, and
+because Dioxus does not catch the error, one blocked call used to stop the whole app while it
+loaded. Three changes make the kit independent of it on the web:
+
+1. **The primitives** (Amit-1of1/dioxus-components, `atoll-primitives`) keep their page scripts
+   (focus traps, Escape and outside-click listeners, exit animations, pointer tracking, the
+   virtual list, avatar, checkbox, context menu and drag-and-drop list) in one file,
+   `primitives/src/js/scripts.js`. On the web wasm-bindgen imports it as an ES module, served
+   next to the app, so `script-src 'self'` covers it. Desktop webviews still run the same
+   scripts through `eval`.
+2. **The kit's components** call the browser directly through `web-sys` on the web (sidebar,
+   carousel, form focus, one-time code fields, theme customizer; `crates/ui/src/dom.rs`) and use
+   `eval` only in desktop webviews. This needs the kit's `web` feature, which `atoll create`
+   turns on.
+3. **A safety net** in `ThemeStyles` (`crates/ui/src/strict_csp.rs`): `document::Title` sets the
+   title without `eval`, and if your own code or another crate still calls `document::eval`
+   on a page that forbids it, the call returns `EvalError::Unsupported`, as it does on a
+   renderer without scripts, instead of stopping the app. The browser logs one CSP violation
+   for the first such call, and the overlays fall back to the same keyboard handling they use
+   on native.
+
+## Your own code
+
+Prefer `web-sys` (or a wasm-bindgen `module = "/src/....js"` import) over `document::eval` on
+the web. Code that must use `eval` should handle its `Err`, which is what it gets under a strict
+policy.
+
+## Checked by
+
+`tests/e2e/csp.mjs` (part of `scripts/e2e.sh`, on Chromium, Firefox and WebKit in CI) serves
+the gallery, site, docs, dashboard, booking and showcase apps with the policy above. It fails on
+any CSP violation, any page error or an app that never renders, and first checks that the policy
+is really in force (an inline script added by the check must be blocked). On the gallery it
+opens a dialog, an alert dialog and a popover and checks the focus trap, Escape and outside
+click. Built against the previous primitives (`c73bb60`), it reports the blocked `eval`.

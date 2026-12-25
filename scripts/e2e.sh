@@ -107,6 +107,8 @@ for engine in ${BROWSERS//,/ }; do
   step "[$engine] multi-select + dropzone (gallery)"; e2e env GALLERY_URL=$G node pickers.mjs
   step "[$engine] drawer (gallery)";                 e2e env GALLERY_URL=$G node drawer.mjs
   step "[$engine] overlays leave no listeners (gallery)"; e2e env GALLERY_URL=$G node leaks.mjs
+  step "[$engine] every app under a strict CSP (no 'unsafe-eval')"
+  e2e env APPS="gallery=$G site=$S docs=$D dashboard=$A booking=$B showcase=$W" node csp.mjs
   step "[$engine] resizable panels (gallery)";      e2e env GALLERY_URL=$G node resizable.mjs
   step "[$engine] table (gallery)";                  e2e env GALLERY_URL=$G node table.mjs
   step "[$engine] select + combobox form fields";    e2e env GALLERY_URL=$G node form_fields.mjs
