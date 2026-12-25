@@ -8,6 +8,10 @@ use std::rc::Rc;
 struct Styles;
 
 fn scroll_by(track: &str, element: Option<Rc<MountedData>>, direction: f64) {
+    // Web: a direct DOM call (works under a strict Content-Security-Policy).
+    if crate::dom::scroll_track(track, direction) {
+        return;
+    }
     // `track` is generated here (`dx-carousel-<n>`), never user text. On right-to-left pages
     // "next" scrolls towards the left.
     let script = document::eval(&format!(

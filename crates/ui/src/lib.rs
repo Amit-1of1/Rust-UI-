@@ -25,6 +25,7 @@ pub mod css_bundle;
 /// Internal: not part of the public API (docs/STABILITY.md).
 #[cfg(feature = "demos")]
 pub mod demos;
+mod dom;
 /// The fonts the theme presets use (OFL-1.1, shipped with the kit).
 ///
 /// Experimental: may change in any release (docs/STABILITY.md).

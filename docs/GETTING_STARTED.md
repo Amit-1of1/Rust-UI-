@@ -38,6 +38,8 @@ cargo install --git https://github.com/Amit-1of1/dioxus --rev 5ab24501d5a3a6ebf6
 dx serve --hot-patch
 ```
 
+`dx` itself sends anonymous usage data to the Dioxus team by default. Atoll sends nothing; to turn `dx`'s off too, run `dx config set disable-telemetry true` once, or set `DX_TELEMETRY_ENABLED=false` (`scripts/install-dx.sh` and the repository's CI do this for you).
+
 ## 3. Build something
 
 `src/main.rs` starts like this:
