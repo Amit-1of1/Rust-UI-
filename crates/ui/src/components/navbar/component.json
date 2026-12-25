@@ -6,7 +6,7 @@
       ],
       "git": "https://github.com/Amit-1of1/dioxus-components",
       "name": "atoll-primitives",
-      "rev": "893b42fe5c535848ce47b580e7d02924ef93e35a"
+      "rev": "c06e62c0a794fc2e7cb0770d6c45cca426ba449c"
     }
   ],
   "componentDependencies": [

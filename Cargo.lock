@@ -619,7 +619,7 @@ dependencies = [
 [[package]]
 name = "atoll-attributes"
 version = "0.1.0"
-source = "git+https://github.com/Amit-1of1/dioxus-components?rev=893b42fe5c535848ce47b580e7d02924ef93e35a#893b42fe5c535848ce47b580e7d02924ef93e35a"
+source = "git+https://github.com/Amit-1of1/dioxus-components?rev=c06e62c0a794fc2e7cb0770d6c45cca426ba449c#c06e62c0a794fc2e7cb0770d6c45cca426ba449c"
 dependencies = [
  "dioxus-rsx",
  "proc-macro2",
@@ -681,7 +681,7 @@ dependencies = [
 [[package]]
 name = "atoll-primitives"
 version = "0.1.0"
-source = "git+https://github.com/Amit-1of1/dioxus-components?rev=893b42fe5c535848ce47b580e7d02924ef93e35a#893b42fe5c535848ce47b580e7d02924ef93e35a"
+source = "git+https://github.com/Amit-1of1/dioxus-components?rev=c06e62c0a794fc2e7cb0770d6c45cca426ba449c#c06e62c0a794fc2e7cb0770d6c45cca426ba449c"
 dependencies = [
  "atoll-attributes",
  "dioxus",
