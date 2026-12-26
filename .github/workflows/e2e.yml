@@ -18,6 +18,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# dx sends usage telemetry by default; Atoll promises nothing phones home (docs/MAINTAINING.md).
+env:
+  DX_TELEMETRY_ENABLED: "false"
+
 jobs:
   build:
     runs-on: ubuntu-latest

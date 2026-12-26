@@ -16,6 +16,10 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# dx sends usage telemetry by default; Atoll promises nothing phones home (docs/MAINTAINING.md).
+env:
+  DX_TELEMETRY_ENABLED: "false"
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

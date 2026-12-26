@@ -13,9 +13,14 @@ ui = { workspace = true, features = ["demos", "contract-check"] }
 # The theme builder converts the colour picker's HSV value (the version the kit uses).
 palette = "0.7.6"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+futures-channel = "0.3"
+futures-util = { version = "0.3", default-features = false }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "Location"] }
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "Location", "HtmlElement", "FocusOptions", "EventTarget"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
 
 [features]
 default = ["web"]

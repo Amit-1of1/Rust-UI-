@@ -1,0 +1,170 @@
+/* Markdown replies. Theme tokens only; the streaming caret stops under reduced motion. */
+.dx-markdown {
+  color: var(--secondary-color-2);
+  font-size: var(--font-size-body-2);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.dx-markdown > :first-child {
+  margin-top: 0;
+}
+
+.dx-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.dx-markdown-paragraph {
+  margin: 0 0 0.75em;
+}
+
+.dx-markdown-heading {
+  margin: 1.25em 0 0.5em;
+  color: var(--secondary-color-1);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.dx-markdown-heading[data-level="1"],
+.dx-markdown-heading[data-level="2"] {
+  font-size: var(--font-size-title-3);
+}
+
+.dx-markdown-heading[data-level="3"] {
+  font-size: var(--font-size-title-4);
+}
+
+.dx-markdown-heading[data-level="4"],
+.dx-markdown-heading[data-level="5"],
+.dx-markdown-heading[data-level="6"] {
+  font-size: var(--font-size-body-1);
+}
+
+.dx-markdown-list {
+  margin: 0 0 0.75em;
+  padding-inline-start: 1.5em;
+}
+
+.dx-markdown-list li {
+  margin: 0.25em 0;
+}
+
+.dx-markdown-list li > .dx-markdown-paragraph {
+  margin: 0;
+}
+
+.dx-markdown-list .dx-markdown-list {
+  margin: 0.25em 0 0;
+}
+
+.dx-markdown-quote {
+  margin: 0 0 0.75em;
+  padding: 0.125em 0 0.125em 0.875em;
+  border-inline-start: 3px solid var(--primary-color-6);
+  color: var(--secondary-color-4);
+}
+
+.dx-markdown-code {
+  margin: 0 0 0.75em;
+}
+
+.dx-markdown-inline-code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-small);
+  background: var(--light, var(--primary-color-4)) var(--dark, var(--primary-color-5));
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.875em;
+}
+
+/* Same look as the kit's Link. */
+.dx-markdown-link {
+  color: inherit;
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-decoration-color: var(--secondary-color-5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.dx-markdown-link:hover {
+  text-decoration-color: currentcolor;
+}
+
+.dx-markdown-link:focus-visible {
+  outline: 2px solid var(--focused-border-color);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
+
+.dx-markdown-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 0.75em;
+  border: 1px solid var(--primary-color-6);
+  border-radius: var(--radius-large);
+}
+
+.dx-markdown-table-wrap:focus-visible {
+  outline: 2px solid var(--focused-border-color);
+  outline-offset: 2px;
+}
+
+.dx-markdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-body-3);
+}
+
+.dx-markdown-table th,
+.dx-markdown-table td {
+  padding: 0.5em 0.75em;
+  border-bottom: 1px solid var(--primary-color-6);
+  text-align: start;
+  vertical-align: top;
+}
+
+.dx-markdown-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dx-markdown-table th {
+  background: var(--light, var(--primary-color-2)) var(--dark, var(--primary-color-3));
+  font-weight: var(--font-weight-semibold);
+}
+
+.dx-markdown-table [data-align="center"] {
+  text-align: center;
+}
+
+.dx-markdown-table [data-align="end"] {
+  text-align: end;
+}
+
+.dx-markdown-rule {
+  height: 1px;
+  margin: 1.25em 0;
+  border: none;
+  background: var(--primary-color-6);
+}
+
+.dx-markdown-caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-inline-start: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  vertical-align: text-bottom;
+  animation: dx-markdown-blink 1s steps(1, end) infinite;
+}
+
+@keyframes dx-markdown-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-markdown-caret {
+    animation: none !important;
+  }
+}

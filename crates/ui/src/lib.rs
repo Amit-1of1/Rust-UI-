@@ -25,12 +25,15 @@ pub mod css_bundle;
 /// Internal: not part of the public API (docs/STABILITY.md).
 #[cfg(feature = "demos")]
 pub mod demos;
+mod dom;
 /// The fonts the theme presets use (OFL-1.1, shipped with the kit).
 ///
 /// Experimental: may change in any release (docs/STABILITY.md).
 pub mod fonts;
 #[cfg(kani)]
 mod kani_proofs;
+#[cfg(all(target_arch = "wasm32", feature = "web"))]
+mod strict_csp;
 
 /// Shared hooks (`use_hotkey`, `Selection`, `use_media_query`, ...): `ui::hooks::*`.
 pub use components::hooks;

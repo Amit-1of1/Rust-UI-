@@ -9,6 +9,11 @@
 //!
 //! Without the bundle (`dx serve`, desktop, tests) nothing changes.
 //!
+//! On the web the same wrapper also keeps apps alive under a strict Content-Security-Policy
+//! (docs/SECURITY_POLICY.md): page titles are set without `eval`, and an `eval` that the policy
+//! forbids comes back as `EvalError::Unsupported` instead of aborting the app (see
+//! [`crate::strict_csp`]).
+//!
 //! Internal: not part of the public API (docs/STABILITY.md). Use [`crate::ThemeStyles`] and
 //! `atoll postbuild`.
 
@@ -18,13 +23,17 @@ use std::rc::Rc;
 /// Attribute on the bundle's `<link>`: the file names it holds, separated by spaces.
 pub const BUNDLE_ATTR: &str = "data-atoll-bundle";
 
-/// Stop components from linking stylesheets that the bundle already holds.
-/// Does nothing when the page has no bundle.
+/// Stop components from linking stylesheets that the bundle already holds, and on the web
+/// make the document safe under a strict Content-Security-Policy. Outside the web, does
+/// nothing when the page has no bundle.
 pub fn install() {
-    if let Some(files) = bundled_files() {
-        let inner = dioxus::document::document();
-        dioxus::core::provide_root_context(Rc::new(Bundled { inner, files }) as Rc<dyn Document>);
+    let files = bundled_files();
+    if files.is_none() && !cfg!(all(target_arch = "wasm32", feature = "web")) {
+        return;
     }
+    let inner = dioxus::document::document();
+    let files = files.unwrap_or_default();
+    dioxus::core::provide_root_context(Rc::new(Bundled { inner, files }) as Rc<dyn Document>);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -65,10 +74,18 @@ impl Bundled {
 
 impl Document for Bundled {
     fn eval(&self, js: String) -> Eval {
+        #[cfg(all(target_arch = "wasm32", feature = "web"))]
+        if !crate::strict_csp::eval_allowed() {
+            return crate::strict_csp::unsupported_eval();
+        }
         self.inner.eval(js)
     }
 
     fn set_title(&self, title: String) {
+        #[cfg(all(target_arch = "wasm32", feature = "web"))]
+        if crate::strict_csp::set_title(&title) {
+            return;
+        }
         self.inner.set_title(title)
     }
 

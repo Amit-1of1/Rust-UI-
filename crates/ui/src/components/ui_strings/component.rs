@@ -182,6 +182,16 @@ pub struct UiStrings {
     pub results_failed: String,
     /// The option that repeats a failed request.
     pub try_again: String,
+    // Code block
+    /// The code block's copy button.
+    pub copy_code: String,
+    /// Said and shown once the copy worked.
+    pub copied: String,
+    // Sources
+    /// The name of a list of sources.
+    pub sources: String,
+    /// A citation's name. `{number}` is the source's number.
+    pub source_number: String,
 }
 
 impl Default for UiStrings {
@@ -288,6 +298,10 @@ impl Default for UiStrings {
             result_count: s("{count} results"),
             results_failed: s("Couldn't load results."),
             try_again: s("Try again"),
+            copy_code: s("Copy code"),
+            copied: s("Copied"),
+            sources: s("Sources"),
+            source_number: s("Source {number}"),
         }
     }
 }
