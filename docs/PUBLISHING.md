@@ -51,7 +51,7 @@ scripts/publish.sh            # dry run: packages everything, builds an outside 
 Then, once the repo is public:
 
 1. In the release PR: bump `version` in each crate's `Cargo.toml` and in the root `[workspace.dependencies]` (`ui`, `motion`, `form-derive`) together, as [VERSIONING.md](VERSIONING.md) describes. Fold the changelog (`cargo run -p atoll-cli -- changelog`). For the first release only, remove `publish = false` from `crates/ui/Cargo.toml`.
-2. Merge it, tag the merge commit `v<version>`, and push the tag.
+2. Merge it, then run the **Release** workflow (Actions > Release > Run workflow, version `<version>`). It tags `main` as `v<version>`, runs `scripts/publish.sh --publish` with the `CARGO_REGISTRY_TOKEN` repository secret, and creates the GitHub release from the CHANGELOG section. Without Actions: tag the merge commit `v<version>`, push the tag, and run
 3. `CARGO_REGISTRY_TOKEN=... scripts/publish.sh --publish`. It publishes in dependency order: `atoll-attributes`, `atoll-primitives` (from the fork commit pinned in `Cargo.toml`), `atoll-form-derive`, `atoll-motion`, `atoll-ui`, `atoll-cli`. It skips any crate already published at that version, so a run that stops half way can be restarted.
 4. Do the three steps under "After the fork crates are published" in a follow-up PR.
 

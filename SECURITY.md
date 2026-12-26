@@ -12,7 +12,7 @@ What happens next ([service levels](docs/MAINTAINING.md#service-levels)):
 
 ## Supported versions
 
-Nothing has been released yet; until `v0.1.0`, fixes go to `main`. After it: the latest minor release, and the previous minor for three months after a new one ships.
+Supported: the latest minor release (`0.1.x` today), and the previous minor for three months after a new one ships.
 
 ## Scope
 

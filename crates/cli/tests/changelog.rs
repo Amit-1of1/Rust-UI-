@@ -36,19 +36,22 @@ fn fold_puts_newest_entries_first_and_removes_the_fragments() {
     let folded = fold(&dir).unwrap();
     assert_eq!(folded.len(), 2);
     let log = fs::read_to_string(dir.join(CHANGELOG)).unwrap();
-    let added = log.find("### Added").unwrap();
-    let newer = log.find("Newer thing. (#91)").unwrap();
-    let older = log.find("Older thing. (#90)").unwrap();
-    let previous_top = log.find("- **ui:** `router` feature").unwrap();
-    assert!(
-        added < newer && newer < older && older < previous_top,
-        "{log}"
-    );
-    // A section the changelog did not have yet goes in its Keep a Changelog place.
-    let changed = log.find("### Changed").unwrap();
-    let deprecated = log.find("### Deprecated").unwrap();
-    let fixed = log.find("### Fixed").unwrap();
-    assert!(changed < deprecated && deprecated < fixed, "{log}");
+    // Only the Unreleased section: released sections below it have their own headings.
+    let start = log.find("## Unreleased\n").unwrap();
+    let end = log[start + 1..]
+        .find("\n## ")
+        .map(|i| start + 1 + i)
+        .unwrap_or(log.len());
+    let unreleased = &log[start..end];
+    let added = unreleased.find("### Added").unwrap();
+    let newer = unreleased.find("Newer thing. (#91)").unwrap();
+    let older = unreleased.find("Older thing. (#90)").unwrap();
+    assert!(added < newer && newer < older, "{log}");
+    // Sections go in their Keep a Changelog order.
+    let deprecated = unreleased.find("### Deprecated").unwrap();
+    assert!(older < deprecated, "{log}");
+    // Released sections stay as they were, below the new entries.
+    assert!(log.find("## 0.1.0").unwrap() > start + deprecated, "{log}");
 
     let mig = fs::read_to_string(dir.join(MIGRATION)).unwrap();
     let note = mig.find("### `Old` is deprecated (PR #91)").unwrap();

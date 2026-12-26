@@ -1,12 +1,164 @@
 # Migration notes
 
-Upgrade steps for each breaking change in the [CHANGELOG](../CHANGELOG.md), newest first. Nothing has been released yet, so these are grouped by the pull request that made the change. If you copied components (`atoll add`), run `atoll diff` to see which of your files the change touches, then re-copy with `atoll add --force <name>` or apply the change by hand.
+Upgrade steps for each breaking change in the [CHANGELOG](../CHANGELOG.md), newest first. Changes up to the first release, `0.1.0`, are grouped by the pull request that made the change. If you copied components (`atoll add`), run `atoll diff` to see which of your files the change touches, then re-copy with `atoll add --force <name>` or apply the change by hand.
 
 What counts as breaking, and how deprecations work, is in [VERSIONING.md](VERSIONING.md).
 
 Notes for changes merged since the last fold are in `changes/*.migration.md` ([changes/README.md](../changes/README.md)).
 
 ## Unreleased
+
+## 0.1.0 - 2026-12-26
+
+### `UiStrings` has new fields (PR #119)
+
+**Who:** code that builds `UiStrings` with a struct literal that lists every field and has no `..`. Strings built with `..UiStrings::default()` or from `UiStrings::locale` (what docs/STABILITY.md asks for) are not affected.
+
+**Before:** `UiStrings` ended at `try_again`.
+
+**After:** `UiStrings` also has `copy_code`, `copied`, `sources` and `source_number`.
+
+**What to do:** add `..UiStrings::default()` (or `..Default::default()`) to the literal, or fill in the new fields.
+
+### `DataColumn` and `UiStrings` have new fields (PR #96)
+
+**Who:** code that builds a `DataColumn` or a `UiStrings` with a struct literal and no `..Default::default()`/`..DataColumn::new(..)`. Code using `DataColumn::new(..)` and its builder methods, or `UiStrings { .., ..UiStrings::default() }`, is not affected.
+
+**Before:** `DataColumn { header, sortable, numeric }`.
+
+**After:** `DataColumn` also has `hidden`, `hideable`, `width` and `min_width`; `UiStrings` also has `columns`, `export_csv` and `resize_column`.
+
+**What to do:** build columns with `DataColumn::new("Name").sortable()`, or add `..DataColumn::new("")` to the literal; give a full `UiStrings` literal the three new strings.
+
+### `ComboboxProps` and `UiStrings` have new fields (PR #92)
+
+**Who:** code that builds `ComboboxProps` or `UiStrings` with a struct literal that lists every field and has no `..`. Components written in `rsx!` (`Combobox { ... }`) and strings built with `..UiStrings::default()` (what docs/STABILITY.md asks for) are not affected.
+
+**Before:** `ComboboxProps` ended at `list_aria_label`; `UiStrings` ended at `increase`.
+
+**After:** `ComboboxProps` has `list_busy` and `announcement`; `UiStrings` has `loading_results`, `loading_more`, `load_more`, `one_result`, `result_count`, `results_failed` and `try_again`.
+
+**What to do:** add `..UiStrings::default()` (or `..Default::default()`) to the literal, or fill in the new fields.
+
+### `Progress` has its own props (#86)
+
+**Who:** code that names `ui::progress::ProgressProps` or builds it by hand (the `rsx!` form `Progress { value, max, aria_label }` is unchanged).
+
+**Before:** `Progress(props: dioxus_primitives::progress::ProgressProps)`.
+
+**After:** `Progress(props: ui::progress::ProgressProps)`, the same `value`, `max` and attributes plus `label`, `show_value` and `size`. Children are still ignored.
+
+**What to do:** import `ui::progress::ProgressProps` instead of the primitive's, if you name it.
+
+### `Tooltip` has its own props and a hover delay (#86)
+
+**Who:** code that names `ui::tooltip::TooltipProps`, or tests that hover a tooltip and expect it at once.
+
+**Before:** `Tooltip(props: dioxus_primitives::tooltip::TooltipProps)`, open as soon as the pointer arrives.
+
+**After:** `Tooltip(props: ui::tooltip::TooltipProps)` with the same props plus `delay_ms` (400). Hover opens it after the delay; focus still opens it at once.
+
+**What to do:** import the kit's `TooltipProps` if you name it; set `delay_ms: 0` to keep the old timing.
+
+### `IconNode` has a new `Fill` variant (PR #85)
+
+**Who:** code that matches on `ui::icons::IconNode` exhaustively (a custom icon renderer or exporter). Code that only draws icons is not affected.
+
+**Before:** `IconNode` had seven variants, `Path` to `Polygon`.
+
+**After:** an eighth, `IconNode::Fill { d }`, a path filled with `currentColor` and no stroke, used by Atoll icons for solid shapes.
+
+**What to do:** add an arm for `IconNode::Fill { d }` (draw `<path d fill="currentColor" stroke="none">`), or a `_` arm.
+
+### The default look is Lagoon, not black and white (PR #83)
+
+**Who:** apps that render `ThemeStyles {}` (or copied `theme.css`) and liked the old neutral look, or that relied on the default accent being black.
+
+**Before:** buttons and checked controls were near-black (white in dark mode), the page was pure white or black, text used the app's font or Inter, and corners were 8 px.
+
+**After:** the accent is lagoon teal, the greys follow Reshaped's steps (dark mode is a warm near-black `#0c0b09` page with brighter text, and coloured buttons keep white labels in both modes), Inter loads from the kit, corners are 10 px on cards and 6 px on controls, and menus, popovers and dialogs carry a soft shadow.
+
+**What to do:**
+- To keep the old look, pick the `classic` preset: `ThemeStyles { preset: "classic" }`, or `data-preset="classic"` on `<html>` in your `index.html`.
+- To keep your own font, set `--font-sans` and `--font-heading` on `:root` in your stylesheet, or `ThemeStyles { fonts: false }` to skip the kit's font files.
+- To keep 8 px corners, set `--radius: 0.5rem` on `:root` (or `use_theme().set_radius(8)`).
+- Copy users: re-copy `theme.css` with `atoll init` first (the components now read the new tokens such as `--radius-medium`, `--z-index-overlay` and `--font-size-body-2`), then `atoll add --force` the components you copied.
+
+### Renamed to Atoll (PR #68)
+
+**Who:** every app that used the kit under its old name.
+
+**Before:**
+
+```toml
+ui = { git = "https://github.com/Amit-1of1/Rust-UI-", rev = "...", package = "rust-ui-kit" }
+```
+
+```sh
+rust-ui add dialog
+```
+
+**After:**
+
+```toml
+ui = { git = "https://github.com/Amit-1of1/Rust-UI-", rev = "...", package = "atoll-ui" }
+```
+
+```sh
+cargo install --git https://github.com/Amit-1of1/Rust-UI- atoll-cli --locked
+atoll add dialog
+```
+
+**What to do:**
+- `Cargo.toml`: `package = "rust-ui-kit"` becomes `package = "atoll-ui"`; `rust-ui-motion` becomes `atoll-motion`; a copied component's `dioxus-primitives`/`rust-ui-primitives` line becomes `atoll-primitives` (see the next section). Your `use ui::...` lines stay.
+- The CLI: `cargo uninstall rust-ui-cli`, then install `atoll-cli`. Every command keeps its name and flags: `rust-ui add` is `atoll add`.
+- Copied components: rename `rust-ui-lock.json` to `atoll-lock.json` and `.rust-ui/` to `.atoll/` (`git mv` both) so `atoll update` finds them. Environment: `RUST_UI_SOURCE` is `ATOLL_SOURCE`.
+- Agents: `atoll skill` installs the skill into `.claude/skills/atoll/`; delete `.claude/skills/rust-ui/`. In `.mcp.json`, rename the `rust-ui` server to `atoll` and its command to `atoll mcp`.
+- Nothing in your CSS changes: the `rui-` ids and `data-rui-scope` kept their names.
+
+### Copied components ask for `atoll-primitives` (PR #62)
+
+**Who:** apps that copied components with `dx components add` or `atoll add` before this change. Apps that depend on `atoll-ui` need to do nothing.
+
+**Before** (your `Cargo.toml`):
+
+```toml
+dioxus-primitives = { git = "https://github.com/Amit-1of1/dioxus-components", rev = "5b21f56..." }
+```
+
+**After:**
+
+```toml
+atoll-primitives = { git = "https://github.com/Amit-1of1/dioxus-components", rev = "4deb6720d1a71c369817a9e1f6ec6ae3d9134a4b" }
+```
+
+**What to do:** replace the line. Copying a newer component adds the new one, and both crates provide `dioxus_primitives`, so Cargo refuses to build with both. Keep the `features` you had. Your code doesn't change: the library is still `dioxus_primitives`. Once `atoll-primitives` is on crates.io, `atoll-primitives = "0.1"` replaces the git line.
+
+### Dialogs need a `title`; icon-only buttons are `IconButton`; avatar images need `alt` (PR #48)
+
+**Who:** apps that use `Dialog`, `Sheet`, `Drawer`, `AlertDialog`, `ButtonSize::Icon*`, `AvatarImage` or `ImageAvatar`.
+
+**Before:** the title was a child (`DialogTitle { "Edit profile" }`, inside `SheetHeader` for sheets) and could be forgotten; the dialog was then announced as just "dialog". Icon-only buttons were `Button { size: ButtonSize::Icon, aria_label: "Close", .. }`, and `aria_label` was optional. `alt` on avatar images defaulted to `""`.
+
+**After:** leaving any of these out is a compile error that names the field ("Missing required field title", "label" or "alt").
+
+```rust
+Dialog { open: open(), title: "Edit profile", description: "Changes save when you close it.",
+    // content
+}
+Sheet { open: open(), title: "Edit profile", /* SheetHeader is rendered for you */ }
+IconButton { label: "Close", variant: ButtonVariant::Ghost, size: IconButtonSize::Sm,
+    X { "aria-hidden": "true" }
+}
+ImageAvatar { src: "/ada.png", alt: "Ada Lovelace", "AL" }
+```
+
+**What to do:**
+- Move each `DialogTitle` / `SheetTitle` / `DrawerTitle` / `AlertDialogTitle` text into the root's `title`. A one-line `*Description` can move into `description`; keep a `*Description` child for links or formatting (not both). A `SheetHeader` that only held the title and description can go: the sheet renders its own header.
+- A title that was visually hidden (`class: "sr-only"`) becomes `hide_title: true`. A title with markup other than text has to become text; put the rest in the content.
+- Replace `Button { size: ButtonSize::Icon, aria_label: "Close", .. }` with `IconButton { label: "Close", .. }`, and `ButtonSize::IconXs` / `IconSm` / `IconLg` with `IconButtonSize::Xs` / `Sm` / `Lg`.
+- Add `alt` to every `AvatarImage` and `ImageAvatar`: the person's name, or `""` when the name is shown beside the avatar.
+- Copy users: `atoll add --force dialog sheet drawer alert_dialog button avatar`, and also `command`, `sidebar` and `number_field` if you copied them (they use the new props).
 
 ### Toasts are not dialogs; unnamed avatars are decorative (PR #40)
 

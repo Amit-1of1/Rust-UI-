@@ -9,6 +9,8 @@ repository.workspace = true
 readme = "README.md"
 keywords = ["dioxus", "inertia", "laravel", "wasm", "atoll"]
 categories = ["gui", "wasm", "web-programming"]
+# Not in the 0.1.0 release: Laravel for Rust is still in beta. Publish it in a later minor.
+publish = false
 
 [lib]
 name = "inertia"
