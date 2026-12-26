@@ -15,7 +15,7 @@ The crates follow [Semantic Versioning](https://semver.org) in its `0.x` form, t
 Cargo treats `0.1.x` and `0.2.x` as incompatible, so an app on `0.1` never picks up a breaking release by itself.
 
 - The three crates share one version number and move together, because the kit depends on the motion crate and the CLI copies the kit's source. Bump `version` in each crate's `Cargo.toml` and in the root `[workspace.dependencies]` (`ui`, `motion`) in the same commit.
-- A release is a git tag `v<version>` on `main`. Nothing has been tagged or published yet: every crate is `0.1.0`, and the [CHANGELOG](../CHANGELOG.md) collects everything under "Unreleased". The first tag (`v0.1.0`) closes that section. Publishing to crates.io is a separate decision ([PUBLISHING.md](PUBLISHING.md)).
+- A release is a git tag `v<version>` on `main`. The first tag is `v0.1.0`; the [CHANGELOG](../CHANGELOG.md) collects later changes under "Unreleased" until the next tag. Crates are published to crates.io from the tag by the Release workflow ([RELEASE.md](RELEASE.md)).
 - `1.0` waits until the kit itself is on crates.io (ready once `atoll-primitives` is published, see PUBLISHING.md), the stable API has gone three minor releases without a breaking change, and the kit has moved to the Dioxus release it will live on. A Dioxus minor (0.7 to 0.8) is breaking for every app, so it always gets a kit minor of its own and nothing else breaking rides with it.
 
 ### Support while `0.x`

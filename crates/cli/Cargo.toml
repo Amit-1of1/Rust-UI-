@@ -1,7 +1,7 @@
 [package]
 name = "atoll-cli"
 version = "0.1.0"
-description = "Copy-paste registry CLI for the Atoll kit: init, add, list, diff"
+description = "The atoll command: create an Atoll app, copy components into it, update them, and serve docs to coding agents"
 readme = "README.md"
 keywords = ["dioxus", "ui", "components", "cli"]
 categories = ["command-line-utilities", "gui"]
