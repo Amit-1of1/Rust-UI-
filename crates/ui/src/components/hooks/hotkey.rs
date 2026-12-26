@@ -16,8 +16,14 @@ pub fn is_hotkey(key: &str, pressed: &str, ctrl: bool, meta: bool, alt: bool, sh
 pub fn use_hotkey(key: &'static str, mut on_press: impl FnMut() + 'static) {
     let callback = use_callback(move |()| on_press());
     let pressed = use_signal(|| 0u32);
+    // Run once per press. The effect also re-runs when a signal that `on_press` reads changes
+    // (it reads them inside the effect), so without this count a toggle such as
+    // `open.set(!open())` flipped itself back and forth forever.
+    let mut handled = use_hook(|| CopyValue::new(0u32));
     use_effect(move || {
-        if pressed() > 0 {
+        let presses = pressed();
+        if presses > *handled.peek() {
+            handled.set(presses);
             callback.call(());
         }
     });

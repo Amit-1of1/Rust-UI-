@@ -248,6 +248,21 @@
       ]
     },
     {
+      "name": "code_block",
+      "files": [
+        "code_block/component.rs",
+        "code_block/docs.md",
+        "code_block/mod.rs",
+        "code_block/style.css"
+      ],
+      "registryDependencies": [
+        "hooks",
+        "icons",
+        "tool_call",
+        "ui_strings"
+      ]
+    },
+    {
       "name": "collapsible",
       "files": [
         "collapsible/component.rs",
@@ -631,6 +646,21 @@
       "registryDependencies": []
     },
     {
+      "name": "markdown",
+      "files": [
+        "markdown/component.rs",
+        "markdown/docs.md",
+        "markdown/mod.rs",
+        "markdown/parse.rs",
+        "markdown/style.css"
+      ],
+      "registryDependencies": [
+        "chat",
+        "code_block",
+        "ui_strings"
+      ]
+    },
+    {
       "name": "marquee",
       "files": [
         "marquee/component.rs",
@@ -902,6 +932,19 @@
         "label",
         "native_select",
         "switch"
+      ]
+    },
+    {
+      "name": "sources",
+      "files": [
+        "sources/component.rs",
+        "sources/docs.md",
+        "sources/mod.rs",
+        "sources/style.css"
+      ],
+      "registryDependencies": [
+        "hooks",
+        "ui_strings"
       ]
     },
     {

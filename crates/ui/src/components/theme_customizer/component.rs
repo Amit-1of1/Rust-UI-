@@ -148,7 +148,7 @@ fn choices() -> Choices {
 /// renderer, including native, which has no JavaScript). Values are fixed strings from this
 /// file or a number, never user text, so they are safe to inline.
 fn set_root_attr(name: &'static str, value: &'static str) {
-    if *choices().html.peek() {
+    if *choices().html.peek() && !crate::dom::set_root_attr(name, value) {
         let js = if value.is_empty() {
             format!("document.documentElement.removeAttribute('{name}')")
         } else {
@@ -177,7 +177,8 @@ pub fn set_writes_html(on: bool) {
 }
 
 fn set_root_radius(px: Option<u32>) {
-    if *choices().html.peek() {
+    let value = px.map(|px| format!("{px}px"));
+    if *choices().html.peek() && !crate::dom::set_root_style("--radius", value.as_deref()) {
         let js = match px {
             Some(px) => format!("document.documentElement.style.setProperty('--radius','{px}px')"),
             None => "document.documentElement.style.removeProperty('--radius')".to_string(),

@@ -17,9 +17,11 @@ fn focus_slot(slots: &[Option<Rc<MountedData>>], base: &str, index: usize) {
         });
     }
     // `base` is generated here (`dx-otp-<n>`), never user text.
-    let _ = document::eval(&format!(
-        "document.getElementById('{base}-{index}')?.select()"
-    ));
+    if !crate::dom::select(&format!("{base}-{index}")) {
+        let _ = document::eval(&format!(
+            "document.getElementById('{base}-{index}')?.select()"
+        ));
+    }
 }
 
 /// Something the user did to one box of an [`InputOtp`].
@@ -215,7 +217,9 @@ pub fn InputOtp(
                     onfocus: {
                         let base = base.clone();
                         move |_| {
-                            let _ = document::eval(&format!("document.getElementById('{base}-{i}')?.select()"));
+                            if !crate::dom::select(&format!("{base}-{i}")) {
+                                let _ = document::eval(&format!("document.getElementById('{base}-{i}')?.select()"));
+                            }
                         }
                     },
                     oninput: {

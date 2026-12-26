@@ -6,6 +6,7 @@ use crate::components::sheet::{Sheet, SheetContentClose, SheetSide};
 use crate::components::skeleton::Skeleton;
 use crate::components::tooltip::{Tooltip, TooltipContent, TooltipTrigger};
 use crate::components::ui_strings::use_ui_strings;
+#[cfg(not(all(target_arch = "wasm32", feature = "web")))]
 use dioxus::core::use_drop;
 use dioxus::prelude::*;
 use dioxus_primitives::dioxus_attributes::attributes;
@@ -20,6 +21,8 @@ const SIDEBAR_WIDTH: &str = "16rem";
 const SIDEBAR_WIDTH_MOBILE: &str = "18rem";
 const SIDEBAR_WIDTH_ICON: &str = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT: &str = "b";
+// Desktop webviews only; the web build uses `hooks::MOBILE_QUERY`, the same breakpoint.
+#[cfg(not(all(target_arch = "wasm32", feature = "web")))]
 const MOBILE_BREAKPOINT: u32 = 768;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -132,41 +135,54 @@ pub fn use_sidebar() -> SidebarCtx {
 }
 
 pub fn use_is_mobile() -> Signal<bool> {
-    let mut is_mobile = use_signal(|| false);
-
-    use_effect(move || {
-        spawn(async move {
-            let js_code = format!(
-                r#"
-                function checkMobile() {{
-                    return window.innerWidth < {MOBILE_BREAKPOINT};
-                }}
-                function handleResize() {{
-                    dioxus.send(checkMobile());
-                }}
-                window.__sidebarResizeHandler = handleResize;
-                window.addEventListener('resize', window.__sidebarResizeHandler);
-                dioxus.send(checkMobile());
-                "#
-            );
-            let mut eval = document::eval(&js_code);
-
-            while let Ok(result) = eval.recv::<bool>().await {
-                is_mobile.set(result);
+    // Web: a Rust listener on the media query, no `eval`, so it also works on pages whose
+    // Content-Security-Policy blocks string code (docs/SECURITY_POLICY.md).
+    #[cfg(all(target_arch = "wasm32", feature = "web"))]
+    {
+        let query = crate::hooks::use_media_query(crate::hooks::MOBILE_QUERY);
+        let mut is_mobile = use_signal(|| *query.peek());
+        use_effect(move || {
+            let now = query();
+            if *is_mobile.peek() != now {
+                is_mobile.set(now);
             }
         });
-    });
-
-    use_drop(|| {
-        _ = document::eval(
-            r#"
-            window.removeEventListener('resize', window.__sidebarResizeHandler);
-            delete window.__sidebarResizeHandler;
-            "#,
-        );
-    });
-
-    is_mobile
+        is_mobile
+    }
+    // Desktop webviews: a script on `window`, with a key per sidebar so two sidebars on one
+    // page don't remove each other's listener.
+    #[cfg(not(all(target_arch = "wasm32", feature = "web")))]
+    {
+        let mut is_mobile = use_signal(|| false);
+        // A key per sidebar, so two sidebars on one page don't replace each other's listener.
+        let key = crate::hooks::use_unique_id("__sidebarResize").replace('-', "_");
+        let listen = key.clone();
+        use_effect(move || {
+            let key = listen.clone();
+            spawn(async move {
+                let js_code = format!(
+                    r#"
+                    function checkMobile() {{
+                        return window.innerWidth < {MOBILE_BREAKPOINT};
+                    }}
+                    window['{key}'] = function () {{ dioxus.send(checkMobile()); }};
+                    window.addEventListener('resize', window['{key}']);
+                    dioxus.send(checkMobile());
+                    "#
+                );
+                let mut eval = document::eval(&js_code);
+                while let Ok(result) = eval.recv::<bool>().await {
+                    is_mobile.set(result);
+                }
+            });
+        });
+        use_drop(move || {
+            _ = document::eval(&format!(
+                "window.removeEventListener('resize', window['{key}']); delete window['{key}'];"
+            ));
+        });
+        is_mobile
+    }
 }
 
 #[component]
@@ -214,38 +230,48 @@ pub fn SidebarProvider(
         }
     }));
 
-    use_effect(move || {
-        spawn(async move {
-            let js_code = format!(
-                r#"
-                function sidebarKeyHandler(event) {{
-                    if (event.key === '{SIDEBAR_KEYBOARD_SHORTCUT}' && (event.metaKey || event.ctrlKey)) {{
-                        event.preventDefault();
-                        dioxus.send(true);
-                    }}
-                }}
-                window.__sidebarKeyHandler = sidebarKeyHandler;
-                window.addEventListener('keydown', window.__sidebarKeyHandler);
-                "#
-            );
-            let mut eval = document::eval(&js_code);
-
-            // Stop when the channel closes. On renderers without JS (Blitz) `recv` fails
-            // at once, and looping on that would never yield and freeze the app.
-            while eval.recv::<bool>().await.is_ok() {
-                ctx.toggle();
-            }
+    // Ctrl+B / Cmd+B anywhere on the page. Web: a Rust listener on `window` (no `eval`, so
+    // strict Content-Security-Policy pages work too).
+    #[cfg(all(target_arch = "wasm32", feature = "web"))]
+    let scripts = {
+        crate::hooks::use_hotkey(SIDEBAR_KEYBOARD_SHORTCUT, move || ctx.toggle());
+        true
+    };
+    // Desktop webviews: a script on `window`, with a key per sidebar so two sidebars don't
+    // remove each other's listener.
+    #[cfg(not(all(target_arch = "wasm32", feature = "web")))]
+    let scripts = {
+        let key = crate::hooks::use_unique_id("__sidebarKey").replace('-', "_");
+        let listen = key.clone();
+        use_effect(move || {
+            let key = listen.clone();
+            spawn(async move {
+                let js_code = format!(
+                    r#"
+                    window['{key}'] = function (event) {{
+                        if (event.key === '{SIDEBAR_KEYBOARD_SHORTCUT}' && (event.metaKey || event.ctrlKey)) {{
+                            event.preventDefault();
+                            dioxus.send(true);
+                        }}
+                    }};
+                    window.addEventListener('keydown', window['{key}']);
+                    "#
+                );
+                let mut eval = document::eval(&js_code);
+                // Stop when the channel closes. On renderers without JS (Blitz) `recv` fails
+                // at once, and looping on that would never yield and freeze the app.
+                while eval.recv::<bool>().await.is_ok() {
+                    ctx.toggle();
+                }
+            });
         });
-    });
-
-    use_drop(|| {
-        _ = document::eval(
-            r#"
-            window.removeEventListener('keydown', window.__sidebarKeyHandler);
-            delete window.__sidebarKeyHandler;
-            "#,
-        );
-    });
+        use_drop(move || {
+            _ = document::eval(&format!(
+                "window.removeEventListener('keydown', window['{key}']); delete window['{key}'];"
+            ));
+        });
+        use_hook(|| document::eval("").send(()).is_ok())
+    };
 
     let sidebar_style = format!(
         r#"--dx-sidebar-width: {SIDEBAR_WIDTH}; --dx-sidebar-width-mobile: {SIDEBAR_WIDTH_MOBILE}; --dx-sidebar-width-icon: {SIDEBAR_WIDTH_ICON}"#
@@ -260,7 +286,6 @@ pub fn SidebarProvider(
 
     // Without scripts (native) there is no window listener; hear the shortcut on the wrapper
     // instead, which works while focus is inside it.
-    let scripts = use_hook(|| document::eval("").send(()).is_ok());
     rsx! {
         div {
             onkeydown: move |e: KeyboardEvent| {

@@ -146,6 +146,14 @@ pub enum ChatRole {
     System,
 }
 
+/// The author of the enclosing [`ChatMessage`], if any. Content that announces itself when
+/// it finishes (like [`StreamingText`] or a `Markdown` reply) uses it to say who wrote it.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+pub fn use_message_author() -> Option<String>
+
 /// One message in a [`ChatLog`]: an `article` named by its author, so screen reader users can
 /// move from message to message and hear who wrote each.
 ///

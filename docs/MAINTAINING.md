@@ -79,7 +79,7 @@ Recurring calls that already have a written rule don't need a record each time: 
 
 The goal is to know whether Atoll is used and useful **without tracking anyone**. Rules:
 
-- **No telemetry in the CLI, the components or the example apps. Ever.** Nothing in Atoll phones home ([PRINCIPLES.md](PRINCIPLES.md)).
+- **No telemetry in the CLI, the components or the example apps. Ever.** Nothing in Atoll phones home ([PRINCIPLES.md](PRINCIPLES.md)). The `dx` build tool from Dioxus does send usage data by default; `scripts/install-dx.sh` and CI turn it off (`DX_TELEMETRY_ENABLED=false`), and the getting-started guide says how.
 - **No cookies and no personal data on the docs site.** If page analytics are added, they must be cookieless and aggregate-only (no fingerprinting, no cross-site identifiers), so no consent banner is needed; anything that would need consent isn't used. The service and what it collects are named on the docs site.
 - Every number we publish from these sources follows [CLAIMS.md](CLAIMS.md): dated, with how to reproduce it.
 
