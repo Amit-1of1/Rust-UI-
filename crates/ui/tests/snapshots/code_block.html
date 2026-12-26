@@ -1,0 +1,144 @@
+<div style="display:flex;flex-direction:column;gap:1rem;max-width:40rem;">
+<div role="group" aria-label="src/greeting.rs" data-slot="code-block" data-language="rust" class="dx-code-block-css">
+<div class="dx-code-block-header-css">
+<span class="dx-code-block-title-css">src/greeting.rs
+</span>
+<span class="dx-code-block-language-css">rust
+</span>
+<span class="dx-code-block-spacer-css">
+</span>
+<button class="dx-code-block-copy-css" type="button">
+<svg xmlns="http://www.w3.org/2000/svg" width="0.875rem" height="0.875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-stroke="theme" stroke-linecap="round" stroke-linejoin="round" data-icon="copy" aria-hidden="true">
+<rect x="8" y="8" width="14" height="14" rx="2" ry="2">
+</rect>
+<path d="M4 16c-n0.1 0-2-.9-2-2V4c0-n0.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>
+<span aria-live="polite">Copy code
+</span>
+</button>
+</div>
+<pre class="dx-code-block-pre-css" tabindex="0">
+<code class="dx-code-block-code-css" style="--dx-code-digits: 1">
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-number-css" aria-hidden="true">1
+</span>
+<span class="dx-code-block-text-css">use atoll::prelude::*;
+</span>
+</span>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-number-css" aria-hidden="true">2
+</span>
+<span class="dx-code-block-text-css">
+</span>
+</span>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-number-css" aria-hidden="true">3
+</span>
+<span class="dx-code-block-text-css">#[component]
+</span>
+</span>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-number-css" aria-hidden="true">4
+</span>
+<span class="dx-code-block-text-css">fn Greeting(name: String) -&#62; Element {
+</span>
+</span>
+<span class="dx-code-block-line-css" data-highlighted="true">
+<span class="dx-code-block-number-css" aria-hidden="true">5
+</span>
+<span class="dx-code-block-text-css">    rsx! { Button { &#34;Hello, {name}&#34; } }
+</span>
+</span>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-number-css" aria-hidden="true">6
+</span>
+<span class="dx-code-block-text-css">}
+</span>
+</span>
+</code>
+</pre>
+</div>
+<div role="group" aria-label="src/date.rs" data-slot="code-block" data-language="diff" class="dx-code-block-css">
+<div class="dx-code-block-header-css">
+<span class="dx-code-block-title-css">src/date.rs
+</span>
+<span class="dx-code-block-language-css">diff
+</span>
+<span class="dx-code-block-spacer-css">
+</span>
+<button class="dx-code-block-copy-css" type="button">
+<svg xmlns="http://www.w3.org/2000/svg" width="0.875rem" height="0.875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-stroke="theme" stroke-linecap="round" stroke-linejoin="round" data-icon="copy" aria-hidden="true">
+<rect x="8" y="8" width="14" height="14" rx="2" ry="2">
+</rect>
+<path d="M4 16c-n0.1 0-2-.9-2-2V4c0-n0.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>
+<span aria-live="polite">Copy code
+</span>
+</button>
+</div>
+<pre class="dx-code-block-pre-css" tabindex="0">
+<code class="dx-code-block-code-css" style="--dx-code-digits: 1">
+<span class="dx-code-block-line-css" data-diff="header">
+<span class="dx-code-block-text-css">@@ -12,7 +12,7 @@ fn parse(s: &#38;str) -&#62; Option&#60;Date&#62; {
+</span>
+</span>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-text-css">     let mut parts = s.split(&#39;-&#39;);
+</span>
+</span>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-text-css">     let year = parts.next()?.parse().ok()?;
+</span>
+</span>
+<del class="dx-code-block-line-css" data-diff="removed">
+<span class="dx-code-block-text-css">-    let month = parts.next()?.parse().ok()?;
+</span>
+</del>
+<ins class="dx-code-block-line-css" data-diff="added">
+<span class="dx-code-block-text-css">+    let month = parts.next()?.parse().ok().filter(|m| (1..=12).contains(m))?;
+</span>
+</ins>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-text-css">     let day = parts.next()?.parse().ok()?;
+</span>
+</span>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-text-css">     Date::new(year, month, day)
+</span>
+</span>
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-text-css"> }
+</span>
+</span>
+</code>
+</pre>
+</div>
+<div role="group" aria-label="sh" data-slot="code-block" data-language="sh" data-compact="true" class="dx-code-block-css">
+<div class="dx-code-block-header-css">
+<span class="dx-code-block-language-css">sh
+</span>
+<span class="dx-code-block-spacer-css">
+</span>
+<button class="dx-code-block-copy-css" type="button">
+<svg xmlns="http://www.w3.org/2000/svg" width="0.875rem" height="0.875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-stroke="theme" stroke-linecap="round" stroke-linejoin="round" data-icon="copy" aria-hidden="true">
+<rect x="8" y="8" width="14" height="14" rx="2" ry="2">
+</rect>
+<path d="M4 16c-n0.1 0-2-.9-2-2V4c0-n0.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>
+<span aria-live="polite">Copy code
+</span>
+</button>
+</div>
+<pre class="dx-code-block-pre-css" tabindex="0">
+<code class="dx-code-block-code-css" style="--dx-code-digits: 1">
+<span class="dx-code-block-line-css">
+<span class="dx-code-block-text-css">cargo run -p atoll-cli -- add code_block
+</span>
+</span>
+</code>
+</pre>
+</div>
+</div>

@@ -48,6 +48,7 @@ Paths are relative to the repository root. `atoll docs <name>` prints a componen
 - [Chat composer](llms/chat_composer.md): The message box of a chat
 - [Checkbox](llms/checkbox.md): The Checkbox component is used to create an accessible checkbox input
 - [Chips](llms/chips.md): A row of on/off chips for filters and multi-choice tags
+- [Code block](llms/code_block.md): Code, terminal output, logs or a diff, in a scrollable block with an optional title, line numbers, highlighted lines and a copy button
 - [Collapsible](llms/collapsible.md): The `Collapsible` component allows users to create expandable sections that can be toggled open or closed
 - [Color picker](llms/color_picker.md): Color picker used when the user needs to make a customized color selection
 - [Combobox](llms/combobox.md): The Combobox component is an autocomplete input with a filterable popup list
@@ -77,6 +78,7 @@ Paths are relative to the repository root. `atoll docs <name>` prints a componen
 - [Layout](llms/layout.md): Page structure on the kit's foundations ([Foundations](../../../../docs/FOUNDATIONS.md)):
 - [Link](llms/link.md): `TextLink`: an inline text link, a plain `<a href>` with an underline, the kit's text colour and a visible focus ring
 - [List](llms/list.md): A bulleted, numbered or plain list of items
+- [Markdown](llms/markdown.md): A reply written in Markdown, the way language models write, shown as formatted text: headings, paragraphs, bulleted and numbered lists, quotes, tables, rules, links, inline code, bold, italic and strike-through
 - [Marquee](llms/marquee.md): A looping auto-scrolling strip (logos, quotes)
 - [Menubar](llms/menubar.md): The Menubar component can be used to display a menu bar with collapsible menus
 - [MultiSelect](llms/multi_select.md): Pick several options from a list
@@ -98,6 +100,7 @@ Paths are relative to the repository root. `atoll docs <name>` prints a componen
 - [SkipLink](llms/skip_link.md): `SkipLink` is a "Skip to content" link that stays hidden until it has keyboard focus, then appears in the corner, so keyboard users can jump past the header and navigation
 - [Slider](llms/slider.md): The slider component allows users to select a value from a range by sliding a handle along a track
 - [Sound](llms/sound.md): Interface sounds for presses, switches, dialogs, notices, success and errors, in three sets: **Ripple** (soft water drops), **Glass** (bright chimes) and **Driftwood** (warm marimba and wood)
+- [Sources](llms/sources.md): The pages an answer used, as a numbered list, and the citations that point to them
 - [Spinner](llms/spinner.md): A loading indicator for waits of unknown length
 - [Status](llms/status.md): A coloured dot plus required text label (idle, online, degraded, down)
 - [Stepper](llms/stepper.md): A multi-step progress indicator with Back/Next control via `use_stepper()`
@@ -2885,6 +2888,14 @@ pub enum ChatRole {
     System,
 }
 
+/// The author of the enclosing [`ChatMessage`], if any. Content that announces itself when
+/// it finishes (like [`StreamingText`] or a `Markdown` reply) uses it to say who wrote it.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+pub fn use_message_author() -> Option<String>
+
 /// One message in a [`ChatLog`]: an `article` named by its author, so screen reader users can
 /// move from message to message and hear who wrote each.
 ///
@@ -3469,6 +3480,168 @@ pub fn Demo() -> Element {
             p { style: "margin: 0; font-size: 0.875rem; color: var(--secondary-color-5);",
                 if done() { "Showing done tasks." } else { "Hiding done tasks." }
             }
+        }
+    }
+}
+```
+
+---
+
+# Code block
+
+- Copy into your app: `atoll add code_block` or `dx components add code_block --git https://github.com/Amit-1of1/Rust-UI-` (also copies `hooks`, `icons`, `tool_call`, `ui_strings`).
+- Import: `use crate::components::code_block::*;` after copying, or `use ui::prelude::*;` with the `atoll-ui` crate.
+
+Code, terminal output, logs or a diff, in a scrollable block with an optional title, line
+numbers, highlighted lines and a copy button. The text is shown exactly as given: nothing in
+it is run or read as markup, so it is safe for a model's output. With `diff: true`, lines
+starting with `+` and `-` are marked as added and removed. `compact` is the small size for
+tool output inside a [`ToolCall`](tool_call).
+
+```rust
+CodeBlock { title: "src/main.rs", language: "rust", code: source, line_numbers: true, highlight: vec![3] }
+CodeBlock { language: "diff", code: patch, diff: true }
+CodeBlock { language: "sh", code: "cargo test", compact: true }
+```
+
+## Component Structure
+
+```rust
+CodeBlock {               // div role="group" named by title or language
+    // header: title, language, `actions`, copy button
+    // pre tabindex="0" > code > one line element per line
+}
+```
+
+## Accessibility
+
+- Role and name: a `group` named by `title` (or `language`) when one is given. The code is a
+  `pre`/`code` with `tabindex="0"`, so the keyboard can reach and scroll a long block.
+- Line numbers are `aria-hidden` and not selectable, so a copy or a screen reader gets only
+  the code.
+- Diff lines are `<ins>` and `<del>`, which some screen readers announce, and keep their `+`
+  and `-`, so colour is never the only cue. Forced-colours mode outlines them instead.
+- The copy button says "Copy code", then "Copied" in a polite live region (strings
+  `copy_code`, `copied`). It works on the web (Clipboard API, secure context); on desktop and
+  native it does nothing, and the text stays selectable.
+- Keyboard: Tab to the copy button and to the code; arrow keys scroll it.
+- Reduced motion: no motion.
+
+Syntax colouring is not built in (it would add a large grammar crate to every app); the
+`data-language` attribute is there for an app that adds its own.
+
+## Source
+
+Original to this repo. The feature list (title, line numbers, highlighted and diff lines,
+copy) follows shadcn/ui's Code Block (MIT, October 2026); no code was copied.
+
+## Stability
+
+Experimental: new on 2026-12-24 (docs/STABILITY.md).
+
+## API
+
+```rust
+/// What a line of a diff does.
+pub enum DiffLine {
+    /// A line starting with `+` (not the `+++` file header).
+    Added,
+    /// A line starting with `-` (not the `---` file header).
+    Removed,
+    /// A `@@ ... @@` hunk header or a `+++`/`---`/`diff` file header.
+    Header,
+    /// Unchanged context.
+    Context,
+}
+
+/// Code, terminal output, logs or a diff, in a scrollable block with an optional title,
+/// line numbers, highlighted lines and a copy button.
+///
+/// The text is shown as it is: nothing in it is run or read as markup. With `diff`, lines
+/// starting with `+` and `-` are marked as added and removed (`<ins>`/`<del>`, so a screen
+/// reader can say so, and the `+`/`-` stays visible, so colour is never the only cue).
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn CodeBlock(
+    /// The text to show. Trailing newlines are dropped.
+    #[props(into)]
+    code: String,
+    /// The language, shown in the header ("rust", "sh") and set as `data-language`.
+    #[props(into)]
+    language: Option<String>,
+    /// A header title, such as a file name. Also names the block for screen readers.
+    #[props(into)]
+    title: Option<String>,
+    /// Show line numbers. They are not selected or copied with the code.
+    #[props(default)]
+    line_numbers: bool,
+    /// Lines to highlight, counted from 1.
+    #[props(default)]
+    highlight: Vec<usize>,
+    /// Treat the code as a unified diff.
+    #[props(default)]
+    diff: bool,
+    /// Wrap long lines instead of scrolling sideways.
+    #[props(default)]
+    wrap: bool,
+    /// Show the copy button (web only; elsewhere the text stays selectable).
+    #[props(default = true)]
+    copy: bool,
+    /// Smaller type and padding, for tool output inside a [`ToolCall`](crate::components::tool_call::ToolCall).
+    #[props(default)]
+    compact: bool,
+    /// The first line's number.
+    #[props(default = 1)]
+    start_line: usize,
+    /// Buttons for the header, before the copy button.
+    actions: Option<Element>,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element
+```
+
+## Example
+
+```rust
+use crate::components::code_block::*;
+use dioxus::prelude::*;
+
+const SOURCE: &str = r#"use atoll::prelude::*;
+
+#[component]
+fn Greeting(name: String) -> Element {
+    rsx! { Button { "Hello, {name}" } }
+}"#;
+
+const PATCH: &str = r#"@@ -12,7 +12,7 @@ fn parse(s: &str) -> Option<Date> {
+     let mut parts = s.split('-');
+     let year = parts.next()?.parse().ok()?;
+-    let month = parts.next()?.parse().ok()?;
++    let month = parts.next()?.parse().ok().filter(|m| (1..=12).contains(m))?;
+     let day = parts.next()?.parse().ok()?;
+     Date::new(year, month, day)
+ }"#;
+
+#[component]
+pub fn Demo() -> Element {
+    rsx! {
+        div { display: "flex", flex_direction: "column", gap: "1rem", max_width: "40rem",
+            CodeBlock {
+                title: "src/greeting.rs",
+                language: "rust",
+                code: SOURCE,
+                line_numbers: true,
+                highlight: vec![5],
+            }
+            CodeBlock {
+                title: "src/date.rs",
+                language: "diff",
+                code: PATCH,
+                diff: true,
+            }
+            CodeBlock { language: "sh", code: "cargo run -p atoll-cli -- add code_block", compact: true }
         }
     }
 }
@@ -8991,6 +9164,245 @@ pub fn Demo() -> Element {
 
 ---
 
+# Markdown
+
+- Copy into your app: `atoll add markdown` or `dx components add markdown --git https://github.com/Amit-1of1/Rust-UI-` (also copies `chat`, `code_block`, `ui_strings`).
+- Import: `use crate::components::markdown::*;` after copying, or `use ui::prelude::*;` with the `atoll-ui` crate.
+
+A reply written in Markdown, the way language models write, shown as formatted text:
+headings, paragraphs, bulleted and numbered lists, quotes, tables, rules, links, inline
+code, bold, italic and strike-through. Fenced code becomes a [`CodeBlock`](code_block)
+(a `diff` fence becomes a diff). Use it for an assistant's message inside a
+[`ChatMessage`](chat), or for any text from outside the app.
+
+```rust
+ChatMessage { role: ChatRole::Assistant, author: "Atoll",
+    Markdown { text: reply(), streaming: streaming() }
+}
+```
+
+## Safe for untrusted text
+
+It reads Markdown into a tree and renders elements; it never sets HTML. Tags in the text
+(`<img onerror=...>`, `<script>`) are shown as text. Links keep only `http`, `https`,
+`mailto` and in-app addresses (`/path`, `#id`, `?q`); a `javascript:` or `data:` link shows
+its words without the link. Links get `rel="noopener noreferrer nofollow"`.
+
+## Streaming
+
+Pass everything received so far with `streaming: true`; it re-reads the whole text each time.
+Half-written marks (`**bol`) stay plain until they close, a code fence shows as a code block
+as soon as it opens, and a table appears once its `|---|` row arrives. While streaming, a
+caret shows at the end and the block is `aria-busy`. The reader in `markdown::parse` is
+public, with tests that every prefix of a reply parses.
+
+## Supported Markdown
+
+CommonMark's common parts plus GitHub tables and strike-through. Not supported: raw HTML
+(shown as text), reference-style links, images (shown as their link), footnotes, task-list
+checkboxes and setext (underlined) headings.
+
+## Component Structure
+
+```rust
+Markdown { text, streaming }   // div aria-busy while streaming
+//  h3..h6, p, ul/ol > li, blockquote, table (scrollable wrapper), hr, CodeBlock
+```
+
+## Accessibility
+
+- Role and name: plain document elements, so headings, lists and tables are announced as
+  such. The reply's biggest heading becomes `heading_level` (default 3), whether the model
+  wrote `#` or `###`, so a reply sits under the page's own headings and levels never skip
+  or pass 6. Table headers are `th scope="col"`.
+- Inside a [`ChatLog`](chat), the finished reply is announced once, as plain text with its
+  author, when `streaming` turns off (like `StreamingText`); fragments never are.
+- Keyboard: links are ordinary links; a wide table scrolls in a focusable wrapper.
+- Reduced motion: the streaming caret stops blinking.
+
+## Source
+
+Original to this repo: the reader is written from the CommonMark spec (no parser crate, so
+no added download and no HTML output to sanitise).
+
+## Stability
+
+Experimental: new on 2026-12-24 (docs/STABILITY.md).
+
+## API
+
+```rust
+/// A reply written in Markdown (what language models write), shown as formatted text:
+/// headings, paragraphs, lists, quotes, tables, links, and code in a [`CodeBlock`].
+///
+/// Safe for untrusted text: it never renders HTML from the reply (tags stay visible as
+/// text) and only keeps links to web pages, mail and the app itself (`javascript:` and
+/// similar links become plain text). Made for streaming: pass everything received so far
+/// with `streaming: true`; half-written marks stay plain until they close, and an open code
+/// fence shows as a code block straight away. Inside a [`ChatLog`](crate::components::chat::ChatLog)
+/// the finished reply is announced once, like [`StreamingText`](crate::components::chat::StreamingText).
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn Markdown(
+    /// The Markdown text (everything received so far).
+    #[props(into)]
+    text: String,
+    /// More text is still coming: shows a caret and marks the reply busy.
+    #[props(default)]
+    streaming: bool,
+    /// The heading level the reply's top headings get (default 3, so a reply's headings sit
+    /// under the page's own). Levels are relative: a reply whose biggest heading is `###`
+    /// starts there too, so heading levels never skip. Deeper ones follow, up to 6.
+    #[props(default = 3)]
+    heading_level: u8,
+    /// Announce the finished text inside a `ChatLog` (default).
+    #[props(default = true)]
+    announce: bool,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element
+
+/// One block of a reply.
+pub enum Block {
+    /// `#` to `######`; `level` is 1 to 6.
+    Heading { level: u8, content: Vec<Inline> },
+    Paragraph(Vec<Inline>),
+    /// A fenced code block. `language` is the word after the fence (may be empty);
+    /// `closed` is false while the closing fence hasn't arrived.
+    Code {
+        language: String,
+        code: String,
+        closed: bool,
+    },
+    /// A bulleted (`start` is `None`) or numbered list.
+    List {
+        start: Option<u64>,
+        items: Vec<Vec<Block>>,
+    },
+    Quote(Vec<Block>),
+    /// A pipe table: header cells, column alignments and body rows.
+    Table {
+        header: Vec<Vec<Inline>>,
+        align: Vec<Align>,
+        rows: Vec<Vec<Vec<Inline>>>,
+    },
+    /// `---`, `***` or `___` on a line of its own.
+    Rule,
+}
+
+/// A table column's alignment, from its separator cell (`:--`, `:-:`, `--:`).
+pub enum Align {
+    #[default]
+    None,
+    Start,
+    Center,
+    End,
+}
+
+/// A run of text inside a block.
+pub enum Inline {
+    Text(String),
+    Code(String),
+    Strong(Vec<Inline>),
+    Emphasis(Vec<Inline>),
+    Strike(Vec<Inline>),
+    /// A link whose target passed [`safe_href`]. A link with an unsafe target is kept as its
+    /// text only.
+    Link {
+        href: String,
+        content: Vec<Inline>,
+    },
+    /// A hard line break (two spaces or a backslash at the end of a line).
+    Break,
+}
+
+/// Parses a whole reply.
+pub fn parse(text: &str) -> Vec<Block>
+
+/// The link targets a reply may use: web pages, mail, and links within the app (`/path`,
+/// `#anchor`, `?query`, `./relative`). Everything else (`javascript:`, `data:`, `file:`,
+/// `vbscript:`, ...) is refused.
+pub fn safe_href(href: &str) -> bool
+
+/// Parses inline text: code spans, `**strong**`, `*emphasis*` / `_emphasis_`, `~~strike~~`,
+/// `[links](https://...)`, `<https://autolinks>`, backslash escapes and hard breaks.
+pub fn parse_inline(text: &str) -> Vec<Inline>
+
+/// The plain text of some inlines (for accessible names and the copy of a heading).
+pub fn plain_text(inlines: &[Inline]) -> String
+```
+
+## Example
+
+```rust
+use crate::components::button::{Button, ButtonSize, ButtonVariant};
+use crate::components::markdown::*;
+use dioxus::prelude::*;
+use dioxus_sdk_time::sleep;
+use std::time::Duration;
+
+const REPLY: &str = r#"### Fixing the date parser
+
+The test fails because `parse` accepts **month 13**. Two changes:
+
+1. Reject months outside `1..=12`.
+2. Add a test for the edge cases.
+
+```rust
+let month = parts.next()?.parse().ok().filter(|m| (1..=12).contains(m))?;
+```
+
+| Input | Before | After |
+|:--|:-:|:-:|
+| `2026-12-24` | ok | ok |
+| `2026-13-01` | ok | *rejected* |
+
+> Raw HTML like <b>this</b> and links like [this](javascript:alert(1)) stay harmless text.
+
+See the [Rust docs](https://doc.rust-lang.org/std/primitive.str.html#method.parse) for `str::parse`."#;
+
+/// A reply that streams in a few characters at a time, re-parsed after every piece. Nothing
+/// leaves the page.
+#[component]
+pub fn Demo() -> Element {
+    let mut text = use_signal(|| REPLY.to_string());
+    let mut streaming = use_signal(|| false);
+    let replay = move |_| {
+        if streaming() {
+            return;
+        }
+        text.set(String::new());
+        streaming.set(true);
+        spawn(async move {
+            let chars: Vec<char> = REPLY.chars().collect();
+            for chunk in chars.chunks(6) {
+                sleep(Duration::from_millis(16)).await;
+                text.write().extend(chunk);
+            }
+            streaming.set(false);
+        });
+    };
+    rsx! {
+        div { display: "flex", flex_direction: "column", gap: "1rem", max_width: "40rem",
+            Markdown { text: text(), streaming: streaming() }
+            div {
+                Button {
+                    size: ButtonSize::Sm,
+                    variant: ButtonVariant::Outline,
+                    disabled: streaming(),
+                    onclick: replay,
+                    "Replay as a stream"
+                }
+            }
+        }
+    }
+}
+```
+
+---
+
 # Marquee
 
 - Copy into your app: `atoll add marquee` or `dx components add marquee --git https://github.com/Amit-1of1/Rust-UI-` (also copies `ui_strings`).
@@ -12453,6 +12865,161 @@ pub fn Demo() -> Element {
 
 ---
 
+# Sources
+
+- Copy into your app: `atoll add sources` or `dx components add sources --git https://github.com/Amit-1of1/Rust-UI-` (also copies `hooks`, `ui_strings`).
+- Import: `use crate::components::sources::*;` after copying, or `use ui::prelude::*;` with the `atoll-ui` crate.
+
+The pages an answer used, as a numbered list, and the citations that point to them.
+`Sources` is the list, `Source` one entry (number, title, address, site and an optional
+quote), and `Citation` the small superscript number in the answer's text. Give the list an
+`id` and each citation the same id as `sources`: the citation then jumps to its entry, and
+the entry is outlined while it is the page's target.
+
+```rust
+p { "Dioxus 0.7 is stable" Citation { number: 1, sources: "answer-1", title: "Dioxus releases" } "." }
+Sources { id: "answer-1",
+    Source { number: 1, title: "Releases", href: "https://github.com/DioxusLabs/dioxus/releases", site: "github.com" }
+}
+```
+
+## Component Structure
+
+```rust
+Sources {            // section named by its heading
+    Source { .. }    // li: number, title link, site, children
+}
+Citation { .. }      // sup > a href="#<sources>-<number>"
+```
+
+## Accessibility
+
+- Role and name: `Sources` is a `section` named by its visible heading ("Sources", string
+  `sources`) holding an ordered list; each entry's `value` is its number.
+- A citation's name is "Source 2" (string `source_number`), plus the title when given, so a
+  screen reader doesn't read a bare "2".
+- Only `http` and `https` addresses become links; anything else is shown as text. Links get
+  `rel="noopener noreferrer nofollow"`.
+- Keyboard: citations and titles are ordinary links.
+- Reduced motion: no motion.
+
+## Source
+
+Original to this repo. The idea follows the Sources and Inline Citation patterns in
+shadcn/ui's AI Elements (MIT, October 2026); no code was copied.
+
+## Stability
+
+Experimental: new on 2026-12-24 (docs/STABILITY.md).
+
+## API
+
+```rust
+/// The pages an answer used, as a numbered list. Pair it with [`Citation`]s in the answer's
+/// text: give the list an `id`, and each citation the same id as `sources` and the source's
+/// number, so the citation jumps to its entry.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn Sources(
+    /// The list's name, shown as its heading (default: "Sources" from the kit's strings).
+    #[props(into)]
+    label: Option<String>,
+    /// The id that [`Citation::sources`] points at. Made up when left out.
+    #[props(into)]
+    id: Option<String>,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+    /// [`Source`] entries, in number order.
+    children: Element,
+) -> Element
+
+/// One entry of [`Sources`]: its number, title (a link when `href` is given), site and an
+/// optional quote or note as children.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn Source(
+    /// The number citations use for it (1, 2, ...).
+    number: u32,
+    #[props(into)]
+    title: String,
+    /// The page's address. Only `http(s)` addresses become links; anything else is shown as text.
+    #[props(into)]
+    href: Option<String>,
+    /// The site's name or domain ("docs.rs").
+    #[props(into)]
+    site: Option<String>,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+    /// A quote or note from the page.
+    children: Element,
+) -> Element
+
+/// A numbered citation in an answer's text: a small superscript link to its entry in a
+/// [`Sources`] list (or straight to a page with `href`). Its accessible name is "Source 2"
+/// (from the kit's strings), plus the title when given.
+///
+/// # Stability
+///
+/// Experimental: may change in any release (docs/STABILITY.md).
+#[component]
+pub fn Citation(
+    number: u32,
+    /// The [`Sources`] list's `id`; the citation links to `#<sources>-<number>`.
+    #[props(into)]
+    sources: Option<String>,
+    /// Link straight to this address instead (http or https only).
+    #[props(into)]
+    href: Option<String>,
+    /// The source's title, added to the accessible name and shown as a tooltip.
+    #[props(into)]
+    title: Option<String>,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element
+```
+
+## Example
+
+```rust
+use crate::components::sources::*;
+use dioxus::prelude::*;
+
+#[component]
+pub fn Demo() -> Element {
+    rsx! {
+        div { display: "flex", flex_direction: "column", gap: "1rem", max_width: "40rem",
+            p { margin: "0",
+                "Dioxus 0.7 is the current stable release"
+                Citation { number: 1, sources: "demo-sources", title: "Dioxus releases" }
+                ", and the W3C design tokens format reached its first stable version in 2025"
+                Citation { number: 2, sources: "demo-sources", title: "Design Tokens Community Group" }
+                "."
+            }
+            Sources { id: "demo-sources",
+                Source {
+                    number: 1,
+                    title: "Releases · DioxusLabs/dioxus",
+                    href: "https://github.com/DioxusLabs/dioxus/releases",
+                    site: "github.com",
+                }
+                Source {
+                    number: 2,
+                    title: "Design Tokens Community Group",
+                    href: "https://www.designtokens.org/",
+                    site: "designtokens.org",
+                    "First stable version 2025.10 now available."
+                }
+            }
+        }
+    }
+}
+```
+
+---
+
 # Spinner
 
 - Copy into your app: `atoll add spinner` or `dx components add spinner --git https://github.com/Amit-1of1/Rust-UI-` (also copies `ui_strings`).
@@ -14960,6 +15527,16 @@ pub struct UiStrings {
     pub results_failed: String,
     /// The option that repeats a failed request.
     pub try_again: String,
+    // Code block
+    /// The code block's copy button.
+    pub copy_code: String,
+    /// Said and shown once the copy worked.
+    pub copied: String,
+    // Sources
+    /// The name of a list of sources.
+    pub sources: String,
+    /// A citation's name. `{number}` is the source's number.
+    pub source_number: String,
 }
 
 /// Provides `strings` to every kit component below it. Pass a signal to switch language

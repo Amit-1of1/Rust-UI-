@@ -1,0 +1,29 @@
+{
+  "cargoDependencies": [
+    {
+      "features": [],
+      "git": "https://github.com/Amit-1of1/dioxus-components",
+      "name": "atoll-primitives",
+      "rev": "4deb6720d1a71c369817a9e1f6ec6ae3d9134a4b"
+    }
+  ],
+  "componentDependencies": [
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "hooks"
+    },
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "ui_strings"
+    }
+  ],
+  "description": "The pages an answer used, as a numbered list, and the citations that point to them. `Sources` is the list, `Source` one entry (number, title, address, site and an optional quote), and `Citation` the small superscript number in the answer's text. Give the list an `id` and each citation the same id as `sources`: the citation then jumps to its entry, and the entry is outlined while it is the page's target.",
+  "exclude": [
+    "docs.md",
+    "component.json"
+  ],
+  "globalAssets": [
+    "../../../assets/theme.css"
+  ],
+  "name": "sources"
+}

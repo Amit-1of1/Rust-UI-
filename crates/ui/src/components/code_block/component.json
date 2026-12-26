@@ -1,0 +1,37 @@
+{
+  "cargoDependencies": [
+    {
+      "features": [],
+      "git": "https://github.com/Amit-1of1/dioxus-components",
+      "name": "atoll-primitives",
+      "rev": "4deb6720d1a71c369817a9e1f6ec6ae3d9134a4b"
+    }
+  ],
+  "componentDependencies": [
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "hooks"
+    },
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "icons"
+    },
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "tool_call"
+    },
+    {
+      "git": "https://github.com/Amit-1of1/Rust-UI-",
+      "name": "ui_strings"
+    }
+  ],
+  "description": "Code, terminal output, logs or a diff, in a scrollable block with an optional title, line numbers, highlighted lines and a copy button. The text is shown exactly as given: nothing in it is run or read as markup, so it is safe for a model's output. With `diff: true`, lines starting with `+` and `-` are marked as added and removed. `compact` is the small size for tool output inside a [`ToolCall`](tool_call).",
+  "exclude": [
+    "docs.md",
+    "component.json"
+  ],
+  "globalAssets": [
+    "../../../assets/theme.css"
+  ],
+  "name": "code_block"
+}

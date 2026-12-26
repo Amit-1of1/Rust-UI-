@@ -201,6 +201,16 @@ pub struct UiStrings {
     pub results_failed: String,
     /// The option that repeats a failed request.
     pub try_again: String,
+    // Code block
+    /// The code block's copy button.
+    pub copy_code: String,
+    /// Said and shown once the copy worked.
+    pub copied: String,
+    // Sources
+    /// The name of a list of sources.
+    pub sources: String,
+    /// A citation's name. `{number}` is the source's number.
+    pub source_number: String,
 }
 
 /// Provides `strings` to every kit component below it. Pass a signal to switch language
