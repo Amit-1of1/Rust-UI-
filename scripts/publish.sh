@@ -23,6 +23,22 @@ case "${1:-}" in
 esac
 
 step() { printf '\n== %s\n' "$*"; }
+# crates.io lets an account publish only a few new crates in a burst, then about one every
+# ten minutes; a release of six new crates can hit that. Wait and try again on HTTP 429.
+publish_one() { # cargo publish args...
+  local try out
+  for try in 1 2 3 4 5 6; do
+    if out=$(cargo publish "$@" 2>&1); then printf '%s\n' "$out"; return 0; fi
+    printf '%s\n' "$out" >&2
+    if grep -qiE '429|too many requests|rate limit' <<<"$out"; then
+      echo "crates.io rate limit; waiting 10 minutes before try $((try + 1))" >&2
+      sleep 600
+    else
+      return 1
+    fi
+  done
+  return 1
+}
 on_crates_io() { # name version
   curl -fsS -A "atoll publish.sh ($(git config remote.origin.url))" \
     "https://crates.io/api/v1/crates/$1/$2" >/dev/null 2>&1
@@ -67,7 +83,7 @@ if [ -n "$prim_git" ]; then
   for c in atoll-attributes atoll-primitives; do
     if on_crates_io "$c" "$prim_ver"; then echo "$c $prim_ver is on crates.io; skipped"; continue; fi
     if [ "$PUBLISH" = 1 ]; then
-      (cd "$fork" && cargo publish -p "$c")
+      (cd "$fork" && publish_one -p "$c")
     fi
   done
   if [ "$PUBLISH" = 0 ]; then
@@ -89,7 +105,7 @@ if [ "$PUBLISH" = 0 ]; then
 else
   for c in atoll-form-derive atoll-motion atoll-ui atoll-cli; do
     if on_crates_io "$c" "$version"; then echo "$c $version is on crates.io; skipped"; continue; fi
-    cargo publish -p "$c"
+    publish_one -p "$c"
   done
 fi
 
@@ -99,8 +115,8 @@ if [ "$PUBLISH" = 0 ]; then
 Dry run passed. --publish would publish, in order:
   atoll-attributes $prim_ver, atoll-primitives $prim_ver   (fork @ ${prim_rev:0:7})
   atoll-form-derive, atoll-motion, atoll-ui, atoll-cli $version
-Before that (docs/PUBLISHING.md): make the repo public, remove
-publish = false from crates/ui/Cargo.toml, tag v$version.
+To publish for real, run the Release workflow on GitHub (docs/RELEASE.md), or tag
+v$version and run this with --publish and CARGO_REGISTRY_TOKEN set.
 TXT
 else
   cat <<TXT
